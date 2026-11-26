@@ -1214,7 +1214,7 @@ function pdnSpecRun(s,an){
     ro.push({k:'마스크 초과 구간',v:an.bands.length?an.bands.slice(0,4).map(b=>E(b.x0)+'~'+E(b.x1)+'Hz').join(', ')+(an.bands.length>4?' 외 '+(an.bands.length-4):''):'없음'});
     ro.push({k:'최대 초과량',v:(an.worst>0?'+'+F(an.worst,1)+' dB @ '+E(an.worstF)+'Hz':'0 dB')});
     const cpIn=an.bands.some(b=>isFinite(s.fcp)&&s.fcp>=b.x0&&s.fcp<=b.x1);
-    ro.push({k:'f_cp 위험 여부',v:!isFinite(s.fcp)?'—':(cpIn?pill('마스크 초과 대역 안','fail'):pill('마스크 아래','pass'))});
+    ro.push({k:'f_cp 위치',v:!isFinite(s.fcp)?'—':(cpIn?pill('마스크 초과 대역 안','fail'):pill('마스크 아래 · 다이 피크는 ESR 의존','warn'))});
   }
   rows($('pdn_spec_rows'),ro);
 }
