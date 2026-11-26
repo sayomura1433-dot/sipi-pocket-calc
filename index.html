@@ -1,0 +1,3147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1A73E8">
+<meta name="description" content="SI/PI 실무 포켓 계산기 — 임피던스, 손실, Via, 크로스토크, Stub, PDN, 채널 마진, Touchstone 뷰어, 수식 도감">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SI/PI Calc">
+<link rel="manifest" href='data:application/manifest+json,{"name":"SI/PI Pocket Calculator","short_name":"SI/PI Calc","start_url":".","display":"standalone","background_color":"%23F8F9FA","theme_color":"%231A73E8"}'>
+<title>SI/PI 포켓 계산기</title>
+<style>
+:root{--bg:#F8F9FA;--card:#FFFFFF;--line:#E0E3E7;--txt:#202124;--mut:#5F6368;--blue:#1A73E8;--bsoft:#E8F0FE;--grn:#1E8E3E;--grnsoft:#E6F4EA;--amb:#F9AB00;--ambsoft:#FEF7E0;--red:#D93025;--redsoft:#FCE8E6;--mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono","Courier New",monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.45}
+.appbar{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:11px;padding:10px 14px 6px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#1A73E8,#4B8DF8);color:#fff;display:grid;place-items:center;font-size:18px;font-weight:700;flex:0 0 auto}
+.hd h1{font-size:16px;margin:0;font-weight:600;letter-spacing:-.01em}
+.hd p{font-size:11px;color:var(--mut);margin:1px 0 0}
+.iconbtn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:600 12px inherit;color:var(--blue);display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.iconbtn:active{background:var(--bsoft)}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:#3C4043;border-radius:999px;padding:7px 13px;font:500 13px inherit;white-space:nowrap;transition:background .15s,color .15s}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.groups{display:flex;gap:6px;padding:6px 14px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.groups::-webkit-scrollbar{display:none}
+.gbtn{flex:1 1 0;min-width:0;border:1px solid var(--line);background:#fff;color:#3C4043;border-radius:999px;padding:6px 9px;font:600 12.5px inherit;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:4px;transition:background .15s,color .15s,border-color .15s}
+.gbtn:active{background:#F1F3F4}
+.gbtn.on{background:var(--bsoft);border-color:#C6DAFC;color:#174EA6;font-weight:700;box-shadow:inset 0 0 0 1px #C6DAFC}
+#chips{padding-top:8px}
+.jump{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.jump button{border:1px dashed #A8C7FA;background:#F8FBFF;color:#174EA6;border-radius:999px;padding:5px 11px;font:600 11.5px inherit}
+.jump button small{font-weight:500;color:var(--mut)}
+.jump button:active{background:var(--bsoft)}
+[id]{scroll-margin-top:118px}
+main{padding:12px 12px 48px;max-width:920px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(60,64,67,.06),0 2px 8px rgba(60,64,67,.04)}
+.card>h2{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card>h2 i{width:7px;height:7px;border-radius:50%;background:var(--blue);display:inline-block;flex:0 0 auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field>span{font-size:11.5px;color:var(--mut);font-weight:500;letter-spacing:.01em}
+.ctrl{display:flex;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.ctrl:focus-within{border-color:#A8C7FA;box-shadow:0 0 0 3px rgba(26,115,232,.12)}
+input.n{border:0;outline:0;background:transparent;padding:9px 10px;width:100%;min-width:0;font:600 14.5px var(--mono);color:var(--txt)}
+input.n:disabled{color:#9AA0A6}
+select.unit{border:0;border-left:1px solid var(--line);background:#F8F9FA;color:var(--mut);font:600 11.5px var(--mono);padding:0 6px;outline:0;-webkit-appearance:none;appearance:none;text-align:center}
+select.plain{border:1px solid var(--line);border-radius:12px;padding:9px 10px;font:500 14px inherit;background:#fff;color:var(--txt);width:100%;outline:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 12px;font:500 12.5px inherit;color:#3C4043}
+.seg button.on{background:var(--bsoft);border-color:#C6DAFC;color:#174EA6;font-weight:700}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.kpi{background:#F8F9FA;border:1px solid var(--line);border-radius:14px;padding:10px 11px;min-width:0}
+.kpi .k{font-size:10.5px;color:var(--mut);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v{font:600 18px var(--mono);margin-top:4px;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .v small{font:600 10.5px var(--mono);color:var(--mut);margin-left:2px}
+.kpi.hl{background:var(--bsoft);border-color:#C6DAFC}
+.kpi.hl .v{color:#174EA6}
+.kpi.gd{background:var(--grnsoft);border-color:#CEEAD6}
+.kpi.gd .v{color:#137333}
+.ro{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.ro:last-child{border-bottom:0}
+.ro .k{color:var(--mut);font-size:12.5px}
+.ro .v{font:600 13.5px var(--mono);text-align:right}
+.note{font-size:11.5px;color:var(--mut);line-height:1.5;margin:10px 0 0;padding:9px 11px;background:#F8F9FA;border-radius:11px;border:1px solid var(--line)}
+.note b{color:#3C4043;font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font:700 12px inherit}
+.pass{background:var(--grnsoft);color:#137333}
+.warn{background:var(--ambsoft);color:#B06000}
+.fail{background:var(--redsoft);color:#C5221F}
+.pill.sm{font-size:11px;padding:3px 9px;font-weight:600}
+svg.chart{width:100%;height:auto;display:block;margin-top:6px;touch-action:pan-y}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.hide{display:none!important}
+.rowline{display:flex;gap:6px;align-items:center}
+.caprow{display:grid;grid-template-columns:26px 1fr 1fr 1fr 46px;gap:6px;align-items:center;margin-bottom:7px}
+.caprow .idx{font:700 11px var(--mono);color:var(--mut);text-align:center}
+.caprow .ctrl{border-radius:10px}
+.caprow input.n{padding:7px 7px;font-size:13px}
+.caprow select.unit{padding:0 3px;font-size:10.5px}
+.caphead{display:grid;grid-template-columns:26px 1fr 1fr 1fr 46px;gap:6px;font-size:10.5px;color:var(--mut);margin-bottom:5px;text-align:center}
+.chipsm{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chipsm button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:500 11.5px inherit;color:#3C4043}
+.chipsm button:active{background:var(--bsoft)}
+.chipsm button.on{background:var(--bsoft);border-color:#C6DAFC;color:#174EA6;font-weight:700}
+.drop{border:1.5px dashed #C6DAFC;border-radius:14px;padding:18px 12px;text-align:center;color:var(--mut);font-size:12.5px;background:#F8FBFF}
+.drop b{color:var(--blue)}
+.drop.over{background:#E8F0FE;border-color:var(--blue)}
+.filebtn{display:inline-block;margin-top:10px;background:var(--blue);color:#fff;border-radius:999px;padding:9px 18px;font:600 13px inherit;border:0}
+.fcard{border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px;background:#fff}
+.fcard h3{font-size:14px;margin:0 0 2px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fcard .fsub{font-size:11.5px;color:var(--mut);margin:0 0 10px}
+.feq{font:600 14px var(--mono);background:#F8FBFF;border:1px solid #D2E3FC;color:#174EA6;border-radius:11px;padding:10px 12px;margin-bottom:10px;overflow-x:auto;white-space:nowrap}
+.fsec{font-size:11px;font-weight:700;color:var(--blue);letter-spacing:.04em;margin:9px 0 3px}
+.fbody{font-size:12.5px;color:#3C4043;line-height:1.55}
+.lvl{font:600 10.5px inherit;padding:3px 8px;border-radius:999px}
+.lvl.b{background:var(--grnsoft);color:#137333}
+.lvl.m{background:var(--bsoft);color:#174EA6}
+.lvl.a{background:var(--redsoft);color:#C5221F}
+svg.smith{max-width:400px;margin:8px auto}
+svg.xsec{max-width:560px;margin:10px auto 2px}
+svg.mini{max-width:480px;margin:10px auto 0}
+.ffig{margin:2px 0 4px}
+.ffig svg{width:100%;height:auto;display:block;border-radius:10px}
+.sflist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.sfrow{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:#fff;font-size:12px;min-width:0}
+.sfrow.off{opacity:.45}
+.sfdot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+.sfname{font:600 11.5px var(--mono);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sfmeta{font-size:10.5px;color:var(--mut);flex:0 0 auto}
+.sfbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 8px;font:600 10.5px inherit;color:var(--mut);flex:0 0 auto;line-height:1.3}
+.sfbtn.on{background:var(--bsoft);border-color:#C6DAFC;color:#174EA6}
+.sfbtn.del{color:var(--red);border-color:#F5C6C2;padding:3px 7px}
+.cmp{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;font:600 11px var(--mono)}
+.cmph,.cmprow{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px 48px 48px}
+.cmph>div,.cmprow>div{padding:6px 5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cmph>div:first-child,.cmprow>div:first-child{text-align:left;font-family:inherit;font-weight:600}
+.cmph{background:#F8F9FA;color:var(--mut);font-size:10px;letter-spacing:.02em;border-bottom:1px solid var(--line)}
+.cmprow{border-bottom:1px solid #F1F3F4}
+.cmprow:last-child{border-bottom:0}
+.cmprow.base{background:#F8FBFF}
+#drawerWrap{position:fixed;inset:0;background:rgba(32,33,36,.42);z-index:60;display:none}
+#drawerWrap.on{display:block}
+#drawer{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:14px 14px 22px;max-height:86vh;overflow-y:auto;box-shadow:0 -4px 24px rgba(60,64,67,.18)}
+#drawer h3{font-size:15px;margin:0 0 2px;font-weight:600}
+#drawer .dsub{font-size:11.5px;color:var(--mut);margin:0 0 12px}
+.prow{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin-bottom:8px;min-width:0;background:#fff}
+.prow .pcol{flex:1 1 auto;min-width:0}
+.prow .pn{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pm{font:500 10.5px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pbtn{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:600 11px inherit;color:var(--blue);flex:0 0 auto;line-height:1.3}
+.pbtn.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pbtn.del{color:var(--red);border-color:#F5C6C2;padding:5px 8px}
+.pbtn:active{background:var(--bsoft)}
+.stkcur{font-size:11.5px;color:var(--mut);margin:9px 0 0}
+.stkcur b{color:#174EA6}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#202124;color:#fff;font-size:13px;padding:11px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.22s;z-index:90;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="bar">
+    <div class="logo">◧</div>
+    <div class="hd"><h1>SI/PI 포켓 계산기</h1><p>신호·전력 무결성 실무 계산 · 오프라인 동작</p></div>
+    <button class="iconbtn" id="btnReport">⧉ 리포트 복사</button>
+  </div>
+  <nav class="groups" id="groups" role="tablist" aria-label="계산 그룹"></nav>
+  <nav class="chips" id="chips" role="tablist" aria-label="계산 탭"></nav>
+</header>
+
+<main id="main">
+
+<!-- ========== ① 임피던스 ========== -->
+<section class="panel on" id="p-imp">
+  <div class="card">
+    <h2><i></i>구조 · 스택업</h2>
+    <div class="seg" data-seg="imp_struct" data-def="ms">
+      <button data-val="ms" class="on">Microstrip</button>
+      <button data-val="sl">Stripline</button>
+      <button data-val="dms">Diff MS</button>
+      <button data-val="dsl">Diff SL</button>
+    </div>
+    <div class="seg hide" data-seg="sl_model" data-def="ipc" id="seg_slmodel" style="margin-top:6px">
+      <button data-val="ipc" class="on">SL 모델: IPC-2141</button>
+      <button data-val="cohn">SL 모델: Cohn (T≈0)</button>
+    </div>
+    <svg class="chart xsec" id="impXsec" viewBox="0 0 360 190"></svg>
+    <div class="seg" data-seg="imp_gnd" data-def="solid" style="margin-top:10px">
+      <button data-val="solid" class="on">Solid Ground</button>
+      <button data-val="mesh">Mesh Ground (패키지/RDL/FPCB)</button>
+    </div>
+    <div class="grid" style="margin-top:9px">
+      <label class="field hide" id="mesh_w_wrap"><span>메쉬 선폭 W_mesh</span><input class="n" id="imp_wm" data-dim="len" data-unit="µm" value="20"></label>
+      <label class="field hide" id="mesh_p_wrap"><span>메쉬 피치 P_mesh</span><input class="n" id="imp_pm" data-dim="len" data-unit="µm" value="100"></label>
+    </div>
+    <svg class="chart mini hide" id="meshFig" viewBox="0 0 340 150"></svg>
+    <p class="note">메쉬 모델(경험적 1차 근사): 면적 개구율 fa=((1−W/P)²)에 대해 <b>C ×(1−0.35·fa)</b>, <b>L ×(1+1.2·fa/(1−fa))</b>로 두었습니다. 실제 메쉬는 패턴·리턴 경로·본드에 따라 ±30% 이상 달라질 수 있으니 3D 추출로 확인하세요.</p>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>선폭 W</span><input class="n" id="imp_w" data-dim="len" data-unit="µm" value="200"></label>
+      <label class="field"><span>유전체 두께 H / b</span><input class="n" id="imp_h" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>동박 두께 T</span><input class="n" id="imp_t" data-dim="len" data-unit="µm" value="12"></label>
+      <label class="field"><span>비유전율 εr</span><input class="n" id="imp_er" value="3.8"></label>
+      <label class="field" id="imp_s_wrap"><span>쌍 간격 S (edge-to-edge)</span><input class="n" id="imp_s" data-dim="len" data-unit="µm" value="150"></label>
+      <label class="field"><span>트레이스 길이 (RDL/RC)</span><input class="n" id="imp_len" data-dim="len" data-unit="mm" value="10"></label>
+    </div>
+    <div class="chipsm" id="impPreset"></div>
+    <p class="note" id="imp_valid"></p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>결과</h2>
+    <div class="kpis" id="imp_kpis"></div>
+    <div style="margin-top:10px" id="imp_rows"></div>
+  </div>
+
+  <div class="card">
+    <h2><i></i>선폭 역산 <span style="font-weight:400;text-transform:none;letter-spacing:0">Target → W (bisection)</span></h2>
+    <div class="grid">
+      <label class="field"><span>목표 임피던스 (Ω)</span><input class="n" id="imp_target" value="50"></label>
+      <label class="field"><span>역산 대상</span><select class="plain" id="imp_tscope"><option value="same">현재 구조 그대로</option></select></label>
+    </div>
+    <div id="imp_solve_out" style="margin-top:10px"></div>
+    <p class="note">W를 1 nm ~ 50 mm 구간에서 이분법(200회)으로 탐색합니다. 클리어런스·식각 테이퍼는 반영되지 않으므로 최종 폭은 2D/3D solver로 확인하세요.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>RDL · 미세 선폭 모드</h2>
+    <div class="chipsm" id="rdlPreset">
+      <button data-rdl="2/2">RDL 2/2 µm</button>
+      <button data-rdl="5/5">RDL 5/5 µm</button>
+      <button data-rdl="10/10">RDL 10/10 µm</button>
+    </div>
+    <div class="kpis" style="margin-top:10px" id="rdl_kpis"></div>
+    <p class="note">프리셋은 <b>W/S/H/T/εr</b>을 예시값으로 채웁니다(직접 수정 가능). R_dc는 <b>ρ=1.724e-8 Ω·m</b> 기준이며, 표피효과가 시작되는 주파수 이상에서는 실제 저항이 더 큽니다. RC 지연은 분산 RC 근사 <b>t=0.38·R'C'L²</b>(50%)입니다.</p>
+  </div>
+</section>
+
+<!-- ========== ② 손실 ========== -->
+<section class="panel" id="p-loss">
+  <div class="card">
+    <h2><i></i>구조 · 재료</h2>
+    <div class="seg" data-seg="loss_struct" data-def="ms">
+      <button data-val="ms" class="on">Microstrip</button>
+      <button data-val="sl">Stripline</button>
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>선폭 W</span><input class="n" id="loss_w" data-dim="len" data-unit="µm" value="200"></label>
+      <label class="field"><span>H / b</span><input class="n" id="loss_h" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>동박 T</span><input class="n" id="loss_t" data-dim="len" data-unit="µm" value="12"></label>
+      <label class="field"><span>εr</span><input class="n" id="loss_er" value="3.8"></label>
+      <label class="field"><span>tanδ</span><input class="n" id="loss_tand" value="0.012"></label>
+      <label class="field"><span>표면 거칠기 Rq (RMS)</span><input class="n" id="loss_rough" data-dim="len" data-unit="µm" value="1"></label>
+      <label class="field"><span>주파수</span><input class="n" id="loss_f" data-dim="freq" data-unit="GHz" value="16"></label>
+      <label class="field"><span>트레이스 길이</span><input class="n" id="loss_len" data-dim="len" data-unit="mm" value="127"></label>
+    </div>
+    <div class="chipsm" id="lossPreset"></div>
+  </div>
+
+  <div class="card">
+    <h2><i></i>손실 분해</h2>
+    <div class="kpis" id="loss_kpis"></div>
+    <div style="margin-top:10px" id="loss_rows"></div>
+    <svg class="chart" id="lossChart" viewBox="0 0 360 210"></svg>
+    <div class="legend"><span><i style="background:#1A73E8"></i>총 손실</span><span><i style="background:#1E8E3E"></i>αd (유전)</span><span><i style="background:#F9AB00"></i>αc (도체)</span></div>
+    <p class="note">도체손실은 <b>Wheeler 증분 인덕턴스 법</b>(Hammerstad–Jensen) + <b>Hammerstad 거칠기 보정 K<sub>r</sub>=1+(2/π)tan⁻¹(1.4(Rq/δ)²)</b>, 유전손실은 <b>αd=(πf/c)·εr/(εr−1)·(εeff−1)/√εeff·tanδ</b>입니다. 정합 손실·방사·비아는 포함하지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ========== ③ Via ========== -->
+<section class="panel" id="p-via">
+  <div class="card">
+    <h2><i></i>Via 단면</h2>
+    <svg class="chart mini" id="viaXsec" viewBox="0 0 360 160"></svg>
+    <div class="grid">
+      <label class="field"><span>드릴 직경</span><input class="n" id="via_drill" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>패드 직경 D1</span><input class="n" id="via_pad" data-dim="len" data-unit="µm" value="200"></label>
+      <label class="field"><span>안티패드 D2</span><input class="n" id="via_anti" data-dim="len" data-unit="µm" value="350"></label>
+      <label class="field"><span>기판 두께</span><input class="n" id="via_t" data-dim="len" data-unit="mm" value="1.6"></label>
+      <label class="field"><span>εr</span><input class="n" id="via_er" value="4.3"></label>
+      <label class="field"><span>Stub 길이</span><input class="n" id="via_stub" data-dim="len" data-unit="mm" value="0.8"></label>
+      <label class="field"><span>목표 주파수</span><input class="n" id="via_ft" data-dim="freq" data-unit="GHz" value="16"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2><i></i>결과</h2>
+    <div class="kpis" id="via_kpis"></div>
+    <div style="margin-top:10px" id="via_rows"></div>
+    <p class="note">C<sub>via</sub>≈1.41·εr·T·D1/(D2−D1) pF, L<sub>via</sub>≈5.08·T·[ln(4T/D1)+1] nH (T·D는 inch). 저주파 정전용량·인덕턴스 근사식이라 <b>수 GHz 이상에서는 3D solver 대비 ±20%</b> 오차가 날 수 있습니다. 안티패드는 D2 &gt; D1 이어야 계산됩니다.</p>
+  </div>
+  <div class="card">
+    <h2><i></i>🔬 TSV — 신호 · 전원 · 캐스케이드</h2>
+    <svg class="chart mini" id="tsvFig" viewBox="0 0 360 220"></svg>
+    <div class="fsec">실리콘 다이 TSV</div>
+    <div class="grid">
+      <label class="field"><span>직경 D</span><input class="n" id="tsv_dd" data-dim="len" data-unit="µm" value="5"></label>
+      <label class="field"><span>높이 H</span><input class="n" id="tsv_hd" data-dim="len" data-unit="µm" value="50"></label>
+      <label class="field"><span>SiO₂ 라이너 t_ox</span><input class="n" id="tsv_oxd" data-dim="len" data-unit="µm" value="0.1"></label>
+      <label class="field"><span>피치 P</span><input class="n" id="tsv_pd" data-dim="len" data-unit="µm" value="20"></label>
+      <label class="field"><span>ρ_Si (Ω·cm)</span><input class="n" id="tsv_rhod" value="10"></label>
+      <label class="field"><span>목표 주파수</span><input class="n" id="tsv_f" data-dim="freq" data-unit="GHz" value="1"></label>
+    </div>
+    <div class="fsec" style="margin-top:10px">인터포저 TSV</div>
+    <div class="seg" data-seg="tsv_itype" data-def="si">
+      <button data-val="si" class="on">Si 인터포저</button>
+      <button data-val="rdl">RDL·Glass 인터포저</button>
+    </div>
+    <div class="grid" style="margin-top:9px">
+      <label class="field"><span>직경 D</span><input class="n" id="tsv_di" data-dim="len" data-unit="µm" value="10"></label>
+      <label class="field"><span>높이 H</span><input class="n" id="tsv_hi" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>라이너 t_ox</span><input class="n" id="tsv_oxi" data-dim="len" data-unit="µm" value="0.1"></label>
+      <label class="field"><span>피치 P</span><input class="n" id="tsv_pi" data-dim="len" data-unit="µm" value="50"></label>
+      <label class="field" id="tsv_rhoi_wrap"><span>ρ_Si (Ω·cm)</span><input class="n" id="tsv_rhoi" value="10"></label>
+    </div>
+    <div style="margin-top:10px" id="tsv_seg_rows"></div>
+    <div class="chipsm"><button data-rhos="10">ρ_Si 10 Ω·cm (일반 Si)</button><button data-rhos="1000">ρ_Si 1000 Ω·cm (HR-Si)</button></div>
+
+    <div class="fsec" style="margin-top:12px">신호 전달 · S:G 비율</div>
+    <div class="seg" data-seg="tsv_mode" data-def="se">
+      <button data-val="se" class="on">Single-ended</button>
+      <button data-val="diff">Differential</button>
+    </div>
+    <div class="seg" data-seg="tsv_sg_se" data-def="g2" style="margin-top:6px">
+      <button data-val="g1">1:1 (SG)</button>
+      <button data-val="g2" class="on">1:2 (GSG)</button>
+      <button data-val="g05">2:1 (S2:G1)</button>
+      <button data-val="g025">4:1 (S4:G1)</button>
+    </div>
+    <div class="seg hide" data-seg="tsv_sg_df" data-def="gssg" style="margin-top:6px">
+      <button data-val="gssg" class="on">GSSG (2:2)</button>
+      <button data-val="gss">GSS (2:1)</button>
+      <button data-val="g025">4:1</button>
+    </div>
+    <div class="grid" style="margin-top:9px">
+      <label class="field"><span>신호 수 (차동은 쌍)</span><input class="n" id="tsv_nsig" value="8"></label>
+      <label class="field"><span>목표 임피던스 (Ω)</span><input class="n" id="tsv_zt" value="45"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="tsv_sig_kpis"></div>
+    <div style="margin-top:10px" id="tsv_sig_rows"></div>
+
+    <div class="fsec" id="tsvpwr" style="margin-top:12px">전원 · IR Drop (인터포저 TSV 기준)</div>
+    <div class="grid">
+      <label class="field"><span>총 전류 I_total (A)</span><input class="n" id="tsv_i" value="0.1"></label>
+      <label class="field"><span>허용 IR Drop (mV)</span><input class="n" id="tsv_irlim" value="10"></label>
+      <label class="field"><span>목표 L_target</span><input class="n" id="tsv_lt" data-dim="ind" data-unit="pH" value="100"></label>
+      <label class="field"><span>목표 R_target</span><input class="n" id="tsv_rt" data-dim="res" data-unit="mΩ" value="50"></label>
+      <label class="field"><span>현재 보유 P/G 쌍</span><input class="n" id="tsv_own" value="4"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="tsv_pwr_kpis"></div>
+    <div style="margin-top:10px" id="tsv_pwr_rows"></div>
+
+    <div class="fsec" style="margin-top:12px">캐스케이드 합산 (P+G 왕복 1경로)</div>
+    <div class="grid">
+      <label class="field"><span>uBump R</span><input class="n" id="tsv_ubr" data-dim="res" data-unit="mΩ" value="5"></label>
+      <label class="field"><span>uBump L</span><input class="n" id="tsv_ubl" data-dim="ind" data-unit="pH" value="20"></label>
+      <label class="field"><span>패키지 기판 Via R</span><input class="n" id="tsv_pvr" data-dim="res" data-unit="mΩ" value="2"></label>
+      <label class="field"><span>패키지 기판 Via L</span><input class="n" id="tsv_pvl" data-dim="ind" data-unit="pH" value="30"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="tsv_cas_kpis"></div>
+    <div style="margin-top:10px" id="tsv_cas_rows"></div>
+    <p class="note">C_ox = 2π·ε₀·ε_ox·H/ln((D/2+t_ox)/(D/2)) (SiO₂ 3.9 / 폴리머 3.2). L_s = (µ₀H/2π)[ln(2H/r)−1], 인접 상호 인덕턴스 M = (µ₀H/2π)ln(2H/P). <b>L_loop = L_s(1+1/Ng) − 2M·Ng/(Ng+1), Ng = G/S</b>는 스크리닝 근사입니다(정확한 값은 3D 추출). <b>저항률 낮은 Si(10 Ω·cm)는 기판 누설·손실이 크고 HR-Si(1000 Ω·cm)는 무시 가능</b>합니다.</p>
+  </div>
+</section>
+
+<!-- ========== ④ 크로스토크 ========== -->
+<section class="panel" id="p-xtalk">
+  <div class="card">
+    <h2><i></i>병렬 구간</h2>
+    <div class="seg" data-seg="xt_struct" data-def="ms">
+      <button data-val="ms" class="on">Microstrip</button>
+      <button data-val="sl">Stripline</button>
+    </div>
+    <svg class="chart mini" id="xtFig" viewBox="0 0 360 140"></svg>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>선폭 W</span><input class="n" id="xt_w" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>간격 S (edge-to-edge)</span><input class="n" id="xt_s" data-dim="len" data-unit="µm" value="200"></label>
+      <label class="field"><span>H / b</span><input class="n" id="xt_h" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>동박 T</span><input class="n" id="xt_t" data-dim="len" data-unit="µm" value="12"></label>
+      <label class="field"><span>εr</span><input class="n" id="xt_er" value="3.8"></label>
+      <label class="field"><span>병렬 길이</span><input class="n" id="xt_len" data-dim="len" data-unit="mm" value="20"></label>
+      <label class="field"><span>상승시간 tr (10–90%)</span><input class="n" id="xt_tr" data-dim="time" data-unit="ps" value="30"></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2><i></i>결과</h2>
+    <div class="kpis" id="xt_kpis"></div>
+    <div style="margin-top:10px" id="xt_rows"></div>
+    <p class="note">K<sub>b</sub>=(C<sub>m</sub>/C+L<sub>m</sub>/L)/4, NEXT=K<sub>b</sub>·min(1, 2L/(v·t<sub>r</sub>)). 간격 계수는 AN-905 역크로스토크 파라미터(L<sub>m</sub>/L≈0.48e<sup>−0.96·S/H</sup>, 스트립라인 0.37e<sup>−2.9·S/b</sup>)를 사용하고, 마이크로스트립의 C<sub>m</sub>/C는 Garg–Bahl 경향(≈0.6·L<sub>m</sub>/L)으로 근사했습니다. <b>±3~6 dB 오차</b>를 전제로 간격 의사결정용으로 쓰세요.</p>
+  </div>
+</section>
+
+<!-- ========== ⑤ Stub · Skew ========== -->
+<section class="panel" id="p-stub">
+  <div class="card">
+    <h2><i></i>Via Stub λ/4 공진</h2>
+    <div class="grid">
+      <label class="field"><span>εr</span><input class="n" id="stub_er" value="4.0"></label>
+      <label class="field"><span>Stub 길이</span><input class="n" id="stub_l" data-dim="len" data-unit="mm" value="1.2"></label>
+      <label class="field"><span>목표 주파수</span><input class="n" id="stub_f" data-dim="freq" data-unit="GHz" value="10"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="stub_kpis"></div>
+    <div style="margin-top:10px" id="stub_rows"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>Rise Time ↔ Bandwidth</h2>
+    <div class="grid">
+      <label class="field"><span>상승시간 tr</span><input class="n" id="rt_tr" data-dim="time" data-unit="ps" value="50"></label>
+      <label class="field"><span>대역폭 BW</span><input class="n" id="rt_bw" data-dim="freq" data-unit="GHz" value="7"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="rt_kpis"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>Skew ↔ 길이 (ps ↔ mm / mil)</h2>
+    <div class="grid">
+      <label class="field"><span>εeff (지연 환산용)</span><input class="n" id="sk_eeff" value="3.3"></label>
+      <label class="field"><span>길이 차 ΔL</span><input class="n" id="sk_dl" data-dim="len" data-unit="mm" value="1"></label>
+      <label class="field"><span>시간 차 Δt</span><input class="n" id="sk_dt" data-dim="time" data-unit="ps" value="6"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="sk_kpis"></div>
+  </div>
+</section>
+
+<!-- ========== ⑥ PDN ========== -->
+<section class="panel" id="p-pdn">
+  <div class="card">
+    <h2><i></i>Target Impedance · AC/DC 예산</h2>
+    <div class="grid">
+      <label class="field"><span>Vdd (V)</span><input class="n" id="pdn_v" value="1.0"></label>
+      <label class="field"><span>허용 리플 (%)</span><input class="n" id="pdn_rip" value="5"></label>
+      <label class="field" id="pdn_i_wrap"><span>부하 전류 스텝 ΔI (A)</span><input class="n" id="pdn_i" value="10"></label>
+      <label class="field"><span>DC IR Drop 허용 몫 (mV)</span><input class="n" id="pdn_vdc" value="20"></label>
+    </div>
+    <div class="seg" data-seg="pdn_dimode" data-def="direct" style="margin-top:9px">
+      <button data-val="direct" class="on">ΔI 직접 입력</button>
+      <button data-val="tdp">TDP · 스텝 비율로 자동</button>
+    </div>
+    <div class="grid" id="pdn_tdp_grid" style="margin-top:8px">
+      <label class="field hide" id="pdn_tdp_wrap"><span>TDP (W)</span><input class="n" id="pdn_tdp" value="15"></label>
+      <label class="field hide" id="pdn_step_wrap"><span>부하 스텝 비율 (% of I_max)</span><input class="n" id="pdn_step" value="50"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="pdn_kpis"></div>
+    <p class="note">Z_target = Vdd·리플% ÷ ΔI 는 <b>DC 강하 몫까지 포함한 총 예산</b>입니다. TDP 기준 모드에서는 <b>I_max = TDP ÷ Vdd</b>, <b>ΔI = I_max × 스텝%</b>로 자동 산출하고, 커패시터가 실제로 책임지는 몫은 <b>Z_target_AC = (V_ripple − V_dc_drop) ÷ ΔI</b>로 분리해 보여 줍니다.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>📐 주파수별 Z_target(f) 마스크 · 칩-패키지 반공진</h2>
+    <div class="grid">
+      <label class="field"><span>온다이 커패시턴스 C_die</span><input class="n" id="pdn_cdie" data-dim="cap" data-unit="nF" value="100"></label>
+      <label class="field"><span>패키지 루프 인덕턴스 L_pkg</span><input class="n" id="pdn_lpkg" data-dim="ind" data-unit="nH" value="0.3"></label>
+      <label class="field"><span>완화 시작 f_knee (0 = 자동)</span><input class="n" id="pdn_fknee" data-dim="freq" data-unit="MHz" value="0"></label>
+    </div>
+    <div class="seg" data-seg="pdn_mask_base" data-def="zt" style="margin-top:9px">
+      <button data-val="zt" class="on">마스크 기준: Z_target</button>
+      <button data-val="zac">마스크 기준: Z_target_AC</button>
+    </div>
+    <div class="chipsm"><button id="pdnFkneeAuto">f_knee 자동값 채우기 (1/(2π·C_die·Z_target))</button></div>
+    <div class="kpis" style="margin-top:11px" id="pdn_spec_kpis"></div>
+    <div style="margin-top:10px" id="pdn_spec_rows"></div>
+    <p class="note">마스크는 <b>f ≤ f_knee 평탄, f &gt; f_knee에서 +20 dB/dec (×f/f_knee)</b>입니다. 온다이 커패시턴스가 평탄 구간을 유지할 수 있는 한계가 <b>f_knee = 1/(2π·C_die·Z_target)</b>이고, 패키지 루프와 만드는 <b>칩-패키지 반공진 f_cp = 1/(2π√(L_pkg·C_die))</b>는 마스크 위로 솟기 쉬운 대표 위험 주파수입니다. 판정은 평탄 Z_target가 아니라 <b>이 마스크를 넘는 구간만</b> 초과로 셉니다.</p>
+  </div>
+  <div class="card">
+    <h2><i></i>커패시터 조합 (최대 4종)</h2>
+    <div class="caphead"><span>#</span><span>C</span><span>ESL</span><span>ESR</span><span>수량</span></div>
+    <div class="caprow"><div class="idx">1</div><input class="n" id="c1_C" data-dim="cap" data-unit="µF" value="10"><input class="n" id="c1_L" data-dim="ind" data-unit="nH" value="1"><input class="n" id="c1_R" data-dim="res" data-unit="mΩ" value="5"><input class="n" id="c1_N" value="4"></div>
+    <div class="caprow"><div class="idx">2</div><input class="n" id="c2_C" data-dim="cap" data-unit="µF" value="1"><input class="n" id="c2_L" data-dim="ind" data-unit="nH" value="0.7"><input class="n" id="c2_R" data-dim="res" data-unit="mΩ" value="5"><input class="n" id="c2_N" value="10"></div>
+    <div class="caprow"><div class="idx">3</div><input class="n" id="c3_C" data-dim="cap" data-unit="nF" value="100"><input class="n" id="c3_L" data-dim="ind" data-unit="nH" value="0.5"><input class="n" id="c3_R" data-dim="res" data-unit="mΩ" value="10"><input class="n" id="c3_N" value="20"></div>
+    <div class="caprow"><div class="idx">4</div><input class="n" id="c4_C" data-dim="cap" data-unit="nF" value="10"><input class="n" id="c4_L" data-dim="ind" data-unit="nH" value="0.4"><input class="n" id="c4_R" data-dim="res" data-unit="mΩ" value="20"><input class="n" id="c4_N" value="10"></div>
+    <p class="note" style="margin-top:8px">ESL은 <b>실장 인덕턴스 포함</b> 값입니다(0402 ≈ 0.5–1 nH, 0201 ≈ 0.3–0.5 nH, 0805 ≈ 1–1.5 nH). 수량을 늘리면 ESR·ESL은 1/N로 줄지만 <b>평면 스프레딩 인덕턴스는 줄지 않아</b> 실제 상한이 생깁니다.</p>
+  </div>
+  <div class="card">
+    <h2><i></i>|Z(f)| 합성 · 반공진</h2>
+    <svg class="chart" id="pdnChart" viewBox="0 0 360 220"></svg>
+    <div class="legend"><span><i style="background:#1A73E8"></i>|Z_total|</span><span><i style="background:#D93025"></i>Z_target(f) 마스크</span><span><i style="background:#F9AB00"></i>마스크 초과 피크</span></div>
+    <div style="margin-top:10px" id="pdn_rows"></div>
+  </div>
+
+  <div class="card">
+    <h2><i></i>⚡ 동시 스위칭 노이즈 (SSN · 전원 드룹)</h2>
+    <div class="seg" data-seg="ssn_mode" data-def="delta">
+      <button data-val="delta" class="on">ΔI 직접 입력</button>
+      <button data-val="pin">1핀 전류 × 동시 스위칭 수</button>
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>유효 루프 인덕턴스 L_eff</span><input class="n" id="ssn_l" data-dim="ind" data-unit="nH" value="0.1"></label>
+      <label class="field" id="ssn_di_wrap"><span>동시 스위칭 전류 ΔI</span><input class="n" id="ssn_di" data-dim="cur" data-unit="A" value="1"></label>
+      <label class="field hide" id="ssn_ipin_wrap"><span>1핀당 전류</span><input class="n" id="ssn_ipin" data-dim="cur" data-unit="mA" value="10"></label>
+      <label class="field hide" id="ssn_n_wrap"><span>동시 스위칭 수 N</span><input class="n" id="ssn_n" value="16"></label>
+      <label class="field"><span>전류 상승/하강 시간 tr</span><input class="n" id="ssn_tr" data-dim="time" data-unit="ns" value="1"></label>
+      <label class="field"><span>전원 전압 Vdd</span><input class="n" id="ssn_vdd" value="1.0"></label>
+      <label class="field"><span>허용 노이즈 (%)</span><input class="n" id="ssn_lim" value="5"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="ssn_kpis"></div>
+    <div style="margin-top:10px" id="ssn_rows"></div>
+    <p class="note">V_ssn = L_eff · ΔI / tr. 전원→부하 왕복 전류 경로(비아·패키지 핀·볼·평면 스프레딩)의 인덕턴스를 모두 힘한 값이 L_eff입니다. 그라운드 바운스는 귀환 경로만 따로 계산해 더합니다. 이 값은 <b>이상적인 스텝 응답</b>이며, 실제는 평면 공진·다중 핀 분산으로 파형이 달라집니다.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>📍 다캡(Decap) 유효 배치 반경</h2>
+    <div class="seg" data-seg="dec_mode" data-def="lam10">
+      <button data-val="lam10" class="on">λ/10 (보수적)</button>
+      <button data-val="lam20">λ/20 (엄격)</button>
+      <button data-val="lallow">L_allow 기반</button>
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>목표 다커플링 주파수 f_max</span><input class="n" id="dec_f" data-dim="freq" data-unit="MHz" value="500"></label>
+      <label class="field"><span>비유전율 εr</span><input class="n" id="dec_er" value="4.2"></label>
+      <label class="field hide" id="dec_lallow_wrap"><span>허용 루프 인덕턴스 L_allow</span><input class="n" id="dec_lallow" data-dim="ind" data-unit="nH" value="0.5"></label>
+      <label class="field hide" id="dec_h_wrap"><span>평면 간격(유전체 두께) h</span><input class="n" id="dec_h" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field hide" id="dec_w_wrap"><span>전류 경로 유효 폭</span><input class="n" id="dec_w" data-dim="len" data-unit="mm" value="1"></label>
+    </div>
+    <svg class="chart mini" id="decFig" viewBox="0 0 300 180"></svg>
+    <div class="kpis" style="margin-top:11px" id="dec_kpis"></div>
+    <div style="margin-top:10px" id="dec_rows"></div>
+    <p class="note">λ = c / (f_max·√εr), 위상 기준이면 <b>R_max = λ/10</b>(또는 λ/20)입니다. L_allow 기반은 평면 쌍을 진행파로 보고 <b>L ≈ µ₀·h·R/W</b>로 두어 <b>R_max = L_allow·W/(µ₀·h)</b>로 풀었습니다(평면 스프레딩·캐비티 공진 제외).</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>🧱 파워·그라운드 플레인 정전용량 · 공진</h2>
+    <div class="grid">
+      <label class="field"><span>플레인 폭 W</span><input class="n" id="pl_w" data-dim="len" data-unit="mm" value="50"></label>
+      <label class="field"><span>플레인 길이 L</span><input class="n" id="pl_l" data-dim="len" data-unit="mm" value="50"></label>
+      <label class="field"><span>유전체 두께 d</span><input class="n" id="pl_d" data-dim="len" data-unit="µm" value="100"></label>
+      <label class="field"><span>εr</span><input class="n" id="pl_er" value="4.0"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="pl_kpis"></div>
+    <div style="margin-top:10px" id="pl_rows"></div>
+    <p class="note">C_plane = ε₀·εr·(W·L)/d. 평면 공진은 가장자리가 열린(PMC) 사각 공동 근사 <b>f_mn = (c/2√εr)·√((m/W)²+(n/L)²)</b>입니다. 실제는 비아·평면 분할·디캡으로 모드가 갈라집니다.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>🔩 전원 비아 어레이 · 병렬 인덕턴스</h2>
+    <div class="grid">
+      <label class="field"><span>스택 높이 h</span><input class="n" id="pva_h" data-dim="len" data-unit="mm" value="1.6"></label>
+      <label class="field"><span>비아 반경 r</span><input class="n" id="pva_r" data-dim="len" data-unit="µm" value="50"></label>
+      <label class="field"><span>피치 P (중심 간)</span><input class="n" id="pva_p" data-dim="len" data-unit="mm" value="1"></label>
+      <label class="field"><span>목표 L_target</span><input class="n" id="pva_lt" data-dim="ind" data-unit="nH" value="0.2"></label>
+      <label class="field"><span>전류 I (IR 계산)</span><input class="n" id="pva_i" data-dim="cur" data-unit="A" value="1"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="pva_kpis"></div>
+    <div style="margin-top:10px" id="pva_rows"></div>
+    <p class="note">Power/GND 한 쌍의 루프 인덕턴스는 두 평행 원통 근사 <b>L_pair = (µ₀·h/π)·[ln(P/r)+0.25]</b>입니다. N쌍 병렬이면 <b>L_eff ≈ L_pair/N</b>(상호 결합 미반영), <b>N_min = ⌈L_pair/L_target⌉</b>. 가까울수록 상호 인덕턴스로 더 줄어듭니다.</p>
+  </div>
+
+  <div class="card" id="pbcard">
+    <h2><i></i>📊 PI 총합 리플 예산</h2>
+    <div class="grid">
+      <label class="field"><span>Vdd (V)</span><input class="n" id="pb_vdd" value="1.0"></label>
+      <label class="field"><span>허용 리플 (±%)</span><input class="n" id="pb_lim" value="5"></label>
+      <label class="field"><span>DC IR Drop (mV)</span><input class="n" id="pb_ir" value="60"></label>
+      <label class="field"><span>AC PDN 노이즈 (mV)</span><input class="n" id="pb_ac" value="30"></label>
+      <label class="field"><span>SSN 과도 드룹 (mV)</span><input class="n" id="pb_ssn" value="100"></label>
+    </div>
+    <div class="chipsm"><button id="pbPull">현재 IR · SSN 계산값 불러오기</button></div>
+    <div class="kpis" style="margin-top:11px" id="pb_kpis"></div>
+    <div style="margin-top:10px" id="pb_rows"></div>
+    <p class="note">총 리플은 <b>DC + AC + SSN의 단순 산술합</b>(최악 조건 가정)입니다. 실제는 동시에 피크가 되지 않으므로 RSS(√(a²+b²+c²))가 더 현실적일 때도 있습니다 — 아래에 두 값을 모두 보여 줍니다.</p>
+  </div>
+</section>
+
+<!-- ========== ⑦ 채널 마진 ========== -->
+<section class="panel" id="p-ch">
+  <div class="card">
+    <h2><i></i>표준 프리셋</h2>
+    <div class="chipsm" id="chPreset"></div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>변조 방식</span><select class="plain" id="ch_mod"><option value="NRZ">NRZ</option><option value="PAM4">PAM4</option></select></label>
+      <label class="field"><span>데이터 레이트 (Gbps · GT/s)</span><input class="n" id="ch_rate" value="32"></label>
+      <label class="field"><span>Nyquist 주파수</span><input class="n" id="ch_nyq" data-dim="freq" data-unit="GHz" value="16"></label>
+      <label class="field"><span>Nyquist IL (dB, 음수)</span><input class="n" id="ch_il" value="-30"></label>
+      <label class="field"><span>최소 Return Loss (dB)</span><input class="n" id="ch_rl" value="12"></label>
+      <label class="field"><span>IL 예산 (dB)</span><input class="n" id="ch_budget" value="36"></label>
+    </div>
+    <div id="ch_out" style="margin-top:11px"></div>
+    <p class="note" id="ch_note"></p>
+  </div>
+  <div class="card">
+    <h2><i></i>마진 해석</h2>
+    <div id="ch_rows"></div>
+    <p class="note">이 판정은 <b>손실 예산 대비 여유</b>만 보는 빠른 스크리닝입니다. 실제 컴플라이언스는 CTLE/DFE가 포함된 기준 수신기로 아이 높이·폭(EH/EW)을 봐야 합니다. 예산값은 직접 수정해 쓰세요.</p>
+  </div>
+</section>
+
+<!-- ========== ⑧ S-파라미터 ========== -->
+<section class="panel" id="p-s2p">
+  <div class="card">
+    <h2><i></i>Touchstone 파일 <span id="s2pCount" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <div class="drop" id="dropZone">
+      <b>.s2p / .s4p</b> 여러 파일을 여기로 끌어다 놓거나 아래 버튼으로 선택하세요 <span style="font-size:11px">(최대 6개)</span><br>
+      <span style="font-size:11px">파일은 브라우저 안에서만 파싱됩니다 (서버 전송 없음)</span>
+      <div><input type="file" id="s2pFile" accept=".s2p,.s4p,.s1p,.ts,.txt" multiple class="sr"><button class="filebtn" id="s2pPick">파일 선택</button></div>
+    </div>
+    <div class="chipsm">
+      <button id="s2pSampleBoth">샘플 2종 한 번에 비교</button>
+      <button id="s2pSample2">샘플 · 2-port</button>
+      <button id="s2pSample4">샘플 · 4-port (diff)</button>
+      <button id="s2pClear">전체 비우기</button>
+    </div>
+    <div class="sflist" id="s2pList"></div>
+    <div class="kpis" style="margin-top:11px" id="s2p_kpis"></div>
+    <div style="margin-top:8px" class="grid">
+      <label class="field"><span>조회 주파수</span><input class="n" id="s2p_fq" data-dim="freq" data-unit="GHz" value="8"></label>
+      <label class="field"><span>기준 파일 형식</span><select class="plain" id="s2p_fmt"><option value="auto">자동</option></select></label>
+      <label class="field"><span>기준 파일명</span><input class="n" id="s2p_name" value="—" disabled></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2><i></i>다중 비교 · IL / RL 오버레이</h2>
+    <svg class="chart" id="s2pChart" viewBox="0 0 360 220"></svg>
+    <div class="legend" id="s2pLegend"></div>
+    <div id="s2pCmp"></div>
+    <div style="margin-top:10px" id="s2p_rows"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>스미스 차트 · 반사계수 궤적</h2>
+    <svg class="chart smith" id="smithChart" viewBox="0 0 320 320"></svg>
+    <div class="legend" id="smithLegend"></div>
+    <div style="margin-top:10px" id="smith_rows"></div>
+    <p class="note">회색 원은 <b>등지항원 r</b>(0.2·0.5·1·2·5)과 <b>등리액턴스원 x</b>(±0.2·±0.5·±1·±2·±5)입니다. 조회 주파수에서 <b>z=(1+Γ)/(1−Γ)</b>, <b>Z=z·Z₀</b>(2-port 50Ω · 4-port 차동 100Ω)로 환산했습니다. 궤적이 중심(정합점)에서 멀수록 반사가 큽니다.</p>
+  </div>
+  <div class="card">
+    <h2><i></i>채널 마진 연동</h2>
+    <div id="s2pChInfo"></div>
+    <button class="filebtn" id="btnChLink" style="width:100%;margin-top:10px">🔗 채널 탭으로 넘겨서 마진 판정</button>
+    <p class="note">채널 탭의 현재 Nyquist 주파수에서 <b>기준 파일</b>의 실측 IL을 읽어 IL 예산과 비교합니다. 판정 후에도 채널 탭 값은 직접 수정할 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- ========== ⑨ dB · VSWR ========== -->
+<section class="panel" id="p-db">
+  <div class="card">
+    <h2><i></i>dB ↔ 선형 배율</h2>
+    <div class="seg" data-seg="db_kind" data-def="pwr">
+      <button data-val="pwr" class="on">전력 (10log)</button>
+      <button data-val="vlt">전압 (20log)</button>
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>dB 값</span><input class="n" id="db_in" value="-10"></label>
+      <label class="field"><span>배율 (선형)</span><input class="n" id="db_ratio" value="0.1"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="db_kpis"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>RL · Γ · VSWR 환산</h2>
+    <div class="grid">
+      <label class="field"><span>Return Loss (dB)</span><input class="n" id="rl_in" value="10"></label>
+      <label class="field"><span>반사계수 |Γ|</span><input class="n" id="gm_in" value="0.316"></label>
+      <label class="field"><span>VSWR</span><input class="n" id="vs_in" value="1.925"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="rl_kpis"></div>
+    <div style="margin-top:10px" id="rl_rows"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>삽입손실 ↔ 투과율</h2>
+    <div class="grid">
+      <label class="field"><span>Insertion Loss (dB)</span><input class="n" id="il_in" value="3"></label>
+      <label class="field"><span>투과 전력 (%)</span><input class="n" id="tp_in" value="50"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="il_kpis"></div>
+  </div>
+</section>
+
+<!-- ========== ⑩ 전류 · IR Drop ========== -->
+<section class="panel" id="p-cur">
+  <div class="card">
+    <h2><i></i>IPC-2221 전류 용량</h2>
+    <div class="seg" data-seg="cur_layer" data-def="ext">
+      <button data-val="ext" class="on">외층 (k=0.048)</button>
+      <button data-val="int">내층 (k=0.024)</button>
+    </div>
+    <div class="grid" style="margin-top:11px">
+      <label class="field"><span>도체 폭</span><input class="n" id="cur_w" data-dim="len" data-unit="mil" value="50"></label>
+      <label class="field"><span>동박 두께</span><input class="n" id="cur_t" data-dim="len" data-unit="oz" value="1"></label>
+      <label class="field"><span>허용 온도상승 ΔT (°C)</span><input class="n" id="cur_dt" value="10"></label>
+      <label class="field"><span>목표 전류 (역산)</span><input class="n" id="cur_inv" data-dim="cur" data-unit="A" value="3"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="cur_kpis"></div>
+    <div style="margin-top:10px" id="cur_rows"></div>
+  </div>
+  <div class="card">
+    <h2><i></i>DC IR Drop</h2>
+    <div class="grid">
+      <label class="field"><span>공급 전압 Vdd (V)</span><input class="n" id="ir_v" value="1.0"></label>
+      <label class="field"><span>전류 I (A)</span><input class="n" id="ir_i" value="5"></label>
+      <label class="field"><span>길이 L</span><input class="n" id="ir_l" data-dim="len" data-unit="mm" value="50"></label>
+      <label class="field"><span>폭 W</span><input class="n" id="ir_w" data-dim="len" data-unit="mm" value="2"></label>
+      <label class="field"><span>동박 두께</span><input class="n" id="ir_t" data-dim="len" data-unit="oz" value="1"></label>
+      <label class="field"><span>도체 온도 (°C)</span><input class="n" id="ir_temp" value="85"></label>
+      <label class="field"><span>허용 드롭 (%)</span><input class="n" id="ir_lim" value="3"></label>
+    </div>
+    <div class="seg" data-seg="ir_tc" data-def="1" style="margin-top:10px">
+      <button data-val="1" class="on">온도 계수 반영</button>
+      <button data-val="0">20 °C 고정</button>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="ir_kpis"></div>
+    <div style="margin-top:10px" id="ir_rows"></div>
+    <p class="note">R(T)=ρ₂₀[1+0.00393(T−20)]·L/(W·t). 플레인·비아·소켓 저항은 별도로 더해야 하며, 실제 보드는 <b>온도 상승으로 저항이 더 커집니다</b>(+40°C ≈ +15%).</p>
+  </div>
+</section>
+
+<!-- ========== ⑪ 수식 도감 ========== -->
+<section class="panel" id="p-book">
+  <div class="card" id="bookTodayCard">
+    <h2><i></i>오늘의 추천 수식</h2>
+    <div id="todayBox"></div>
+    <div class="chipsm"><button id="btnNextFormula">다른 수식 보기 →</button></div>
+  </div>
+  <div class="card">
+    <h2><i></i>수식 도감 <span id="bookCount" style="font-weight:400;text-transform:none;letter-spacing:0"></span></h2>
+    <div class="seg" data-seg="bookFilter" data-def="all">
+      <button data-val="all" class="on">전체</button>
+      <button data-val="기초">기초</button>
+      <button data-val="중급">중급</button>
+      <button data-val="고급">고급</button>
+    </div>
+    <div id="bookList" style="margin-top:11px"></div>
+  </div>
+</section>
+
+<!-- ========== ⑫ 모델·정확도 ========== -->
+<section class="panel" id="p-ref">
+  <div class="card">
+    <h2><i></i>적용 모델과 한계</h2>
+    <div id="refBody"></div>
+  </div>
+</section>
+
+<!-- ========== ⑬ TDR · 아이 · 규격 ========== -->
+<section class="panel" id="p-adv">
+  <div class="card">
+    <h2><i></i>📈 TDR 임피던스</h2>
+    <div class="seg" data-seg="tdr_src" data-def="calc">
+      <button data-val="calc" class="on">계산기 기준</button>
+      <button data-val="s2p">S-파라 실측 + 비교</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label class="field"><span>C_pad</span><input class="n" id="tdr_c" data-dim="cap" data-unit="fF" value="200"></label>
+      <label class="field"><span>L_via</span><input class="n" id="tdr_l" data-dim="ind" data-unit="nH" value="1"></label>
+      <label class="field"><span>상승시간 tr</span><input class="n" id="tdr_tr" data-dim="time" data-unit="ps" value="35"></label>
+      <label class="field"><span>Z0 (Ω)</span><input class="n" id="tdr_z0" value="50"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="tdr_kpis"></div>
+    <svg class="chart" id="tdrChart" viewBox="0 0 360 220"></svg>
+    <div class="legend" id="tdrLegend"></div>
+    <div style="margin-top:10px" id="tdr_rows"></div>
+    <p class="note">Γ(t) = +exp(−t·2Z₀/L) − exp(−t·2/(Z₀C)) 를 상승시간 tr로 가우시안 평활한 뒤 <b>Z(t)=Z₀(1+Γ)/(1−Γ)</b>로 환산합니다(1차 근사). S-파라 모드는 S11/Sdd11을 균일 주파수 격자에 재표본화하고 Hann 윈도 + IFFT로 스텝 응답을 구합니다.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>👁️ 채널 아이 다이어그램 (EH / EW 추정)</h2>
+    <div class="seg" data-seg="eye_src" data-def="calc">
+      <button data-val="calc" class="on">IL 직접 입력</button>
+      <button data-val="s2p">S-파라 실측 연동</button>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label class="field"><span>데이터 레이트 (Gbps)</span><input class="n" id="eye_rate" value="32"></label>
+      <label class="field"><span>변조</span><select class="plain" id="eye_mod"><option value="NRZ">NRZ</option><option value="PAM4">PAM4</option></select></label>
+      <label class="field"><span>스윙 (mVpp)</span><input class="n" id="eye_swing" value="800"></label>
+      <label class="field"><span>지터 σ (ps)</span><input class="n" id="eye_jit" data-dim="time" data-unit="ps" value="1"></label>
+      <label class="field"><span>Nyquist IL (dB)</span><input class="n" id="eye_il" value="20"></label>
+    </div>
+    <div class="kpis" style="margin-top:11px" id="eye_kpis"></div>
+    <svg class="chart" id="eyeChart" viewBox="0 0 360 210"></svg>
+    <div style="margin-top:8px" id="eye_rows"></div>
+    <p class="note">A_rx = 스윙·10^(−IL/20), 레벨 간격 = A_rx/(2^bits−1). 지터 진폭 환산 ΔA = A_eye·π·f_Nyq·σ, <b>EH = A_level − 2ΔA</b>, <b>EW = UI − 6σ − ISI 보정</b>. 마스크(EW 30% UI · EH 25% 레벨) 대비 스크리닝입니다.</p>
+  </div>
+
+  <div class="card">
+    <h2><i></i>📋 고속 규격별 설계 룰 대조</h2>
+    <div class="chipsm"><button id="specRefresh">현재 계산값으로 다시 대조</button></div>
+    <div id="spec_rows" style="margin-top:10px"></div>
+    <p class="note">Z·IL·Skew·Stub을 임피던스·손실·Skew·Via 탭의 <b>현재 계산값</b>과 대조합니다. S-파라 파일이 있으면 IL은 <b>실측 삽입손실</b> 우선입니다. 규격 값은 공표·일반 가이드의 <b>스크리닝 기준</b>이며, 최종 적합성은 각 규격의 컴플라이언스 테스트로 확인하세요.</p>
+  </div>
+</section>
+
+</main>
+<div id="drawerWrap">
+  <div id="drawer" role="dialog" aria-label="스택업 프리셋">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <div style="flex:1 1 auto;min-width:0">
+        <h3>스택업 · 유전체 프리셋</h3>
+        <p class="dsub">불러오면 임피던스·손실·Via 탭 입력값이 함께 바뀝니다.</p>
+      </div>
+      <button class="pbtn" id="stkClose">닫기</button>
+    </div>
+    <div id="stkList"></div>
+    <div style="font-size:11.5px;font-weight:600;color:#5F6368;margin:14px 0 6px">현재 입력값 저장</div>
+    <div class="ctrl" style="margin-bottom:8px"><input class="n" id="preName" placeholder="프리셋 이름 (예: 6층 HDI 100µm)"></div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="pbtn pri" id="preSave">＋ 현재 값 저장</button>
+      <span id="stkStore" style="font-size:11px;color:#5F6368"></span>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script>
+'use strict';
+/* ===================== 0. 상수 ===================== */
+const PI=Math.PI, C0=299792458, MU0=4*PI*1e-7, ETA0=376.730313668, RHO=1.724e-8, NP2DB=8.685889638;
+const $=id=>document.getElementById(id);
+
+/* ===================== 1. 단위 ===================== */
+const DIMS={
+  len:{u:{'µm':1e-6,'mm':1e-3,'mil':2.54e-5,'in':0.0254,'oz':3.5e-5}},
+  freq:{u:{'Hz':1,'kHz':1e3,'MHz':1e6,'GHz':1e9}},
+  time:{u:{'ps':1e-12,'ns':1e-9}},
+  cap:{u:{'fF':1e-15,'pF':1e-12,'nF':1e-9,'µF':1e-6}},
+  ind:{u:{'pH':1e-12,'nH':1e-9,'µH':1e-6}},
+  res:{u:{'mΩ':1e-3,'Ω':1}},
+  cur:{u:{'A':1,'mA':1e-3}}
+};
+function N(id){const e=$(id);if(!e)return NaN;const v=parseFloat(e.value);return isFinite(v)?v:NaN;}
+function V(id){const e=$(id);if(!e)return NaN;const d=DIMS[e.dataset.dim];const v=parseFloat(e.value);if(!isFinite(v))return NaN;return v*d.u[e.dataset.unit||Object.keys(d.u)[0]];}
+
+/* ===================== 2. 포맷 ===================== */
+function F(v,d){if(v==null||!isFinite(v))return '—';const a=Math.abs(v);
+  if(a!==0&&(a<1e-3||a>=1e6))return v.toExponential(2).replace('e+','e');
+  let s=v.toFixed(d==null?3:d);if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');
+  if(s==='-0')s='0';return s;}
+function E(v){if(v==null||!isFinite(v))return '—';const a=Math.abs(v),g=v<0?'-':'';
+  if(a===0)return '0';
+  if(a>=1e9)return g+F(a/1e9,1)+'G';if(a>=1e6)return g+F(a/1e6,1)+'M';if(a>=1e3)return g+F(a/1e3,1)+'k';
+  if(a>=1)return g+F(a,2);if(a>=1e-3)return g+F(a*1e3,1)+'m';if(a>=1e-6)return g+F(a*1e6,1)+'µ';
+  if(a>=1e-9)return g+F(a*1e9,1)+'n';return v.toExponential(1);}
+function abbr(v){return E(v);}
+
+/* ===================== 3. 전송선 수식 ===================== */
+/* Hammerstad–Jensen 1980: 공기 매질 마이크로스트립 임피던스 */
+function hjZ(u){const fu=6+(2*PI-6)*Math.exp(-Math.pow(30.666/u,0.7528));
+  return ETA0/(2*PI)*Math.log(fu/u+Math.sqrt(1+4/(u*u)));}
+/* 마이크로스트립 (W,H,T 단위 m) */
+function ms_z(W,H,T,er){
+  const u=W/H;let du1=0;
+  if(T>0){const th=T/H;du1=th/PI*Math.log(1+4*Math.E/th*Math.pow(Math.tanh(Math.sqrt(6.517*u)),2));}
+  const dur=du1*(1+1/Math.cosh(Math.sqrt(Math.max(er-1,0))))/2;
+  const u1=u+du1,ur=u+dur;
+  const zr=hjZ(ur),z1=hjZ(u1);
+  const a=1+Math.log((Math.pow(ur,4)+Math.pow(ur/52,2))/(Math.pow(ur,4)+0.432))/49+Math.log(1+Math.pow(ur/18.1,3))/18.7;
+  const b=0.564*Math.pow((er-0.9)/(er+3),0.053);
+  const e=(er+1)/2+(er-1)/2*Math.pow(1+10/ur,-a*b);
+  return {z0:zr/Math.sqrt(e),eeff:e*Math.pow(z1/zr,2),u:u};
+}
+/* 스트립라인 IPC-2141 (b = 접지면 간격) */
+function sl_z(W,b,T,er){return 60/Math.sqrt(er)*Math.log(4*b/(0.67*PI*(0.8*W+T)));}
+function sl_zair(W,b,T){return 60*Math.log(4*b/(0.67*PI*(0.8*W+T)));}
+function sl_cohn(W,b,er){return 30*PI/(Math.sqrt(er)*(W/b+0.441));}
+let SLMODEL='ipc';
+function sl_eff(W,b,T,er){return SLMODEL==='cohn'?sl_cohn(W,b,er):sl_z(W,b,T,er);}
+function sl_air(W,b,T,er){return SLMODEL==='cohn'?Math.sqrt(er)*sl_cohn(W,b,er):sl_zair(W,b,T);}
+/* 결합선: IPC-2141/AN-905 결합계수 */
+function coup(W,S,H,T,er,kind){
+  if(kind==='sl'){const z0=sl_eff(W,H,T,er);const k=0.37*Math.exp(-2.9*(S/H));
+    const zdiff=2*z0*(1-k);const zodd=zdiff/2;const zeven=z0*z0/zodd;
+    return {z0:z0,eeff:er,zdiff:zdiff,zodd:zodd,zeven:zeven,k:k};}
+  const m=ms_z(W,H,T,er);const k=0.48*Math.exp(-0.96*(S/H));
+  const zdiff=2*m.z0*(1-k);const zodd=zdiff/2;const zeven=m.z0*m.z0/zodd;
+  return {z0:m.z0,eeff:m.eeff,zdiff:zdiff,zodd:zodd,zeven:zeven,k:k};
+}
+/* 손실 */
+function skinDepth(f){return Math.sqrt(RHO/(PI*f*MU0));}
+function Rsurf(f){return Math.sqrt(PI*f*MU0*RHO);}
+function lossMS(W,H,T,er,tand,rough,f){
+  const m=ms_z(W,H,T,er);const ds=skinDepth(f);
+  const Kr=1+2/PI*Math.atan(1.4*Math.pow(rough/ds,2));
+  const Ki=Math.exp(-1.2*Math.pow(m.z0/ETA0,0.7));
+  const ac=Rsurf(f)/(m.z0*W)*Ki*Kr;
+  const ad=PI*f/C0*(er/(er-1))*((m.eeff-1)/Math.sqrt(m.eeff))*tand;
+  return {z0:m.z0,eeff:m.eeff,ds:ds,Kr:Kr,ac:ac,ad:ad};}
+function lossSL(W,b,T,er,tand,rough,f){
+  const z0=sl_eff(W,b,T,er);const ds=skinDepth(f);
+  const Kr=1+2/PI*Math.atan(1.4*Math.pow(rough/ds,2));
+  const d=1e-4*Math.min(W,b);
+  const dz=(sl_air(W-2*d,b+2*d,Math.max(T-2*d,1e-9),er)-sl_air(W,b,T,er))/d;
+  const ac=Rsurf(f)*Kr*Math.abs(dz)/(2*z0*ETA0);
+  const ad=PI*f/C0*Math.sqrt(er)*tand;
+  return {z0:z0,eeff:er,ds:ds,Kr:Kr,ac:ac,ad:ad};}
+function lossCalc(kind,W,H,T,er,tand,rough,f){
+  return kind==='sl'?lossSL(W,H,T,er,tand,rough,f):lossMS(W,H,T,er,tand,rough,f);
+}
+
+/* ===================== 4. DOM 헬퍼 ===================== */
+function segVal(name){const el=document.querySelector('[data-seg="'+name+'"]');return el?el.dataset.val:'';}
+function kpis(el,arr){if(!el)return;el.innerHTML=arr.map(o=>'<div class="kpi '+(o.hl?'hl ':'')+(o.gd?'gd':'')+'"><div class="k">'+o.k+'</div><div class="v">'+o.v+(o.u?'<small>'+o.u+'</small>':'')+'</div></div>').join('');}
+function rows(el,arr){if(!el)return;el.innerHTML=arr.map(o=>'<div class="ro"><span class="k">'+o.k+'</span><span class="v">'+o.v+'</span></div>').join('');}
+function pill(t,cls){return '<span class="pill '+cls+'">'+t+'</span>';}
+function setHTML(id,h){const e=$(id);if(e)e.innerHTML=h;}
+
+/* ===================== 5. 차트 ===================== */
+let CPID=0;
+function logTicks(a,b){const t=[];for(let e=Math.ceil(Math.log10(a)-1e-9);e<=Math.floor(Math.log10(b)+1e-9);e++)t.push(Math.pow(10,e));return t;}
+function niceTicks(a,b,n){const span=b-a;if(!(span>0))return[];const raw=span/n;const mag=Math.pow(10,Math.floor(Math.log10(raw)));const nm=raw/mag;
+  const step=mag*(nm<1.5?1:nm<3?2:nm<7?5:10);const t=[];for(let v=Math.ceil(a/step-1e-9)*step;v<=b+1e-12;v+=step)t.push(+v.toFixed(10));return t;}
+function chart(el,o){
+  if(!el)return;
+  const W=360,H=o.H||210,ml=42,mr=10,mt=10,mb=24;
+  const pw=W-ml-mr,ph=H-mt-mb;
+  const LX=v=>o.xlog?Math.log10(v):v, LY=v=>o.ylog?Math.log10(v):v;
+  const X0=LX(o.xmin),X1=LX(o.xmax),Y0=LY(o.ymin),Y1=LY(o.ymax);
+  const X=v=>ml+pw*((LX(v)-X0)/(X1-X0)), Y=v=>mt+ph-ph*((LY(v)-Y0)/(Y1-Y0));
+  const id='cp'+(++CPID);
+  let s='<defs><clipPath id="'+id+'"><rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'"/></clipPath></defs>';
+  s+='<rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'" fill="#FFFFFF" stroke="#E0E3E7" stroke-width="1"/>';
+  const xt=o.xlog?logTicks(o.xmin,o.xmax):niceTicks(o.xmin,o.xmax,4);
+  const yt=o.ylog?logTicks(o.ymin,o.ymax):niceTicks(o.ymin,o.ymax,4);
+  xt.forEach(v=>{const x=X(v);if(!isFinite(x)||x<ml-0.5||x>ml+pw+0.5)return;
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+mt+'" x2="'+x.toFixed(1)+'" y2="'+(mt+ph)+'" stroke="#F1F3F4"/>';
+    s+='<text x="'+x.toFixed(1)+'" y="'+(mt+ph+12)+'" font-size="8.5" fill="#5F6368" text-anchor="middle">'+abbr(v)+'</text>';});
+  yt.forEach(v=>{const y=Y(v);if(!isFinite(y)||y<mt-0.5||y>mt+ph+0.5)return;
+    s+='<line x1="'+ml+'" y1="'+y.toFixed(1)+'" x2="'+(ml+pw)+'" y2="'+y.toFixed(1)+'" stroke="#F1F3F4"/>';
+    s+='<text x="'+(ml-5)+'" y="'+(y+3).toFixed(1)+'" font-size="8.5" fill="#5F6368" text-anchor="end">'+abbr(v)+'</text>';});
+  if(o.bands)o.bands.forEach(b=>{const x1=Math.max(ml,X(b.x0)),x2=Math.min(ml+pw,X(b.x1));
+    if(x2>x1)s+='<rect x="'+x1.toFixed(1)+'" y="'+mt+'" width="'+(x2-x1).toFixed(1)+'" height="'+ph+'" fill="#FEF7E0" opacity="0.55"/>';});
+  s+='<g clip-path="url(#'+id+')">';
+  (o.series||[]).forEach(se=>{
+    let d='',pen=false;
+    se.d.forEach(p=>{const x=X(p[0]),y=Y(p[1]);
+      if(!isFinite(x)||!isFinite(y)||p[1]<=0&&o.ylog){pen=false;return;}
+      d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);pen=true;});
+    s+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="'+(se.w||1.8)+'"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';});
+  s+='</g>';
+  if(o.target!=null&&isFinite(o.target)&&o.target>o.ymin&&o.target<o.ymax){
+    const y=Y(o.target);
+    s+='<line x1="'+ml+'" y1="'+y.toFixed(1)+'" x2="'+(ml+pw)+'" y2="'+y.toFixed(1)+'" stroke="#D93025" stroke-width="1.2" stroke-dasharray="5 3"/>';
+    s+='<text x="'+(ml+pw-3)+'" y="'+(y-3).toFixed(1)+'" font-size="8.5" fill="#D93025" text-anchor="end">'+abbr(o.target)+'</text>';}
+  (o.marks||[]).forEach(mk=>{const x=X(mk.x);if(!isFinite(x)||x<ml||x>ml+pw)return;
+    s+='<line x1="'+x.toFixed(1)+'" y1="'+mt+'" x2="'+x.toFixed(1)+'" y2="'+(mt+ph)+'" stroke="#9AA0A6" stroke-width="1" stroke-dasharray="3 3"/>';
+    if(mk.label)s+='<text x="'+(x+3).toFixed(1)+'" y="'+(mt+9)+'" font-size="8.5" fill="#5F6368">'+mk.label+'</text>';});
+  (o.dots||[]).forEach(dd=>{const x=X(dd.x),y=Y(dd.y);if(!isFinite(x)||!isFinite(y))return;
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="#F9AB00" stroke="#FFFFFF" stroke-width="1.2"/>';});
+  if(o.xlab)s+='<text x="'+(ml+pw/2)+'" y="'+(H-2)+'" font-size="8.5" fill="#5F6368" text-anchor="middle">'+o.xlab+'</text>';
+  if(o.ylab)s+='<text x="9" y="'+(mt+ph/2)+'" font-size="8.5" fill="#5F6368" text-anchor="middle" transform="rotate(-90 9 '+(mt+ph/2)+')">'+o.ylab+'</text>';
+  el.setAttribute('viewBox','0 0 '+W+' '+H);
+  el.innerHTML=s;
+}
+const RES={};
+/* ===================== 6. 임피던스 ===================== */
+function impCalc(){
+  const st=segVal('imp_struct'), isSl=(st==='sl'||st==='dsl'), isDiff=(st==='dms'||st==='dsl');
+  SLMODEL=segVal('sl_model')||'ipc';
+  const sg=$('seg_slmodel'); if(sg) sg.classList.toggle('hide',!(isSl));
+  const W=V('imp_w'),H=V('imp_h'),T=V('imp_t'),er=N('imp_er'),S=V('imp_s'),L=V('imp_len');
+  const sw=$('imp_s_wrap'); if(sw) sw.classList.toggle('hide',!isDiff);
+  drawXsec();
+  if(!(W>0&&H>0&&er>1)){kpis($('imp_kpis'),[{k:'입력 확인',v:'—'}]);rows($('imp_rows'),[]);setHTML('imp_valid','');RES.imp=null;return;}
+  let z0,eeff,zdiff=NaN,zodd=NaN,zeven=NaN,kc=NaN;
+  if(isSl){z0=sl_eff(W,H,T,er);eeff=er;}else{const m=ms_z(W,H,T,er);z0=m.z0;eeff=m.eeff;}
+  if(isDiff){const c=coup(W,S,H,T,er,isSl?'sl':'ms');zdiff=c.zdiff;zodd=c.zodd;zeven=c.zeven;kc=c.k;}
+  const tpd=3.3356*Math.sqrt(eeff), Cp=Math.sqrt(eeff)/(C0*z0)*1e9, Lp=z0*Math.sqrt(eeff)/C0*1e6;
+  const u=W/H;
+    if(isDiff){
+    kpis($('imp_kpis'),[
+      {k:'Z_diff',v:F(zdiff,1),u:'Ω',hl:true},{k:'Z_odd',v:F(zodd,1),u:'Ω'},
+      {k:'Z_even',v:F(zeven,1),u:'Ω'},{k:'εeff',v:F(eeff,3)}]);
+    rows($('imp_rows'),[
+      {k:'단일선 Z₀ (W 기준)',v:F(z0,1)+' Ω'},
+      {k:'결합계수 k = 0.48·e^(−0.96·S/H)',v:F(kc*100,1)+' %'},
+      {k:'전파 지연 tpd',v:F(tpd,2)+' ps/mm  ·  '+F(tpd*25.4,1)+' ps/in'},
+      {k:'단위 길이 L′ / C′',v:F(Lp,3)+' nH/mm  ·  '+F(Cp,3)+' pF/mm'}]);
+  }else{
+    kpis($('imp_kpis'),[
+      {k:'Z₀',v:F(z0,1),u:'Ω',hl:true},{k:'εeff',v:F(eeff,3)},
+      {k:'tpd',v:F(tpd,2),u:'ps/mm'},{k:'C′',v:F(Cp,3),u:'pF/mm'}]);
+    rows($('imp_rows'),[
+      {k:'전파 지연 tpd',v:F(tpd,2)+' ps/mm  ·  '+F(tpd*25.4,1)+' ps/in'},
+      {k:'단위 길이 L′ / C′',v:F(Lp,3)+' nH/mm  ·  '+F(Cp,3)+' pF/mm'},
+      {k:'W/H · T/H',v:F(u,3)+'  ·  '+F(T/H,3)},
+      {k:'구조 / 모델',v:(isSl?'Stripline ('+(SLMODEL==='cohn'?'Cohn, T≈0':'IPC-2141')+')':'Microstrip (Hammerstad–Jensen)')}]);
+  }
+  const gndT=segVal('imp_gnd')||'solid';
+  const mwW=$('mesh_w_wrap'),mpW=$('mesh_p_wrap');
+  if(mwW)mwW.classList.toggle('hide',gndT!=='mesh');
+  if(mpW)mpW.classList.toggle('hide',gndT!=='mesh');
+  let MESH=null;
+  if(gndT==='mesh'){
+    const Wm=V('imp_wm'),Pm=V('imp_pm');
+    if(Wm>0&&Pm>Wm){
+      const f1=1-Wm/Pm,fa=f1*f1;
+      const Cm=1-0.35*fa,Lm=1+1.2*fa/Math.max(0.05,1-fa);
+      const kk=Math.sqrt(Lm/Cm);
+      MESH={f1:f1,fa:fa,Cm:Cm,Lm:Lm,k:kk,Wm:Wm,Pm:Pm,Z0:z0*kk,Zdiff:isDiff?zdiff*kk:NaN,eeff:eeff*Cm,tpd:3.3356*Math.sqrt(Math.max(eeff*Cm,1))};
+    }
+  }
+  drawMeshFig(MESH);
+  if(MESH){
+    kpis($('imp_kpis'), isDiff?[
+      {k:'Z_diff (mesh)',v:F(MESH.Zdiff,1),u:'Ω',hl:true},
+      {k:'Z_diff (solid)',v:F(zdiff,1),u:'Ω'},
+      {k:'상승폭',v:'+'+F((MESH.k-1)*100,1),u:'%'},
+      {k:'tpd_mesh',v:F(MESH.tpd,2),u:'ps/mm'}
+    ]:[
+      {k:'Z₀ (mesh)',v:F(MESH.Z0,1),u:'Ω',hl:true},
+      {k:'Z₀ (solid)',v:F(z0,1),u:'Ω'},
+      {k:'상승폭',v:'+'+F((MESH.k-1)*100,1),u:'%'},
+      {k:'tpd_mesh',v:F(MESH.tpd,2),u:'ps/mm'}
+    ]);
+    const mx=[{k:'개구율 (면적, (1−W/P)²)',v:F(MESH.fa*100,1)+' %'},
+      {k:'C·L 비 (mesh/solid)',v:'C ×'+F(MESH.Cm,3)+' · L ×'+F(MESH.Lm,3)},
+      {k:'ΔZ vs solid',v:'+'+F((isDiff?MESH.Zdiff-zdiff:MESH.Z0-z0),1)+' Ω'},
+      {k:'εeff (mesh)',v:F(MESH.eeff,3)}];
+    const box=$('imp_rows');
+    if(box)box.insertAdjacentHTML('beforeend',mx.map(o=>'<div class="ro"><span class="k">'+o.k+'</span><span class="v">'+o.v+'</span></div>').join(''));
+  }
+  const msg=[];
+  if(!isSl&&(u<0.1||u>10))msg.push('W/H='+F(u,2)+' 로 Hammerstad–Jensen 정확도 보장 범위(0.1–10)를 벗어납니다 — 오차가 커집니다.');
+  if(isSl&&(u<0.1||u>3))msg.push('W/b='+F(u,2)+' 로 IPC-2141 근사 범위(0.1–3)를 벗어납니다.');
+  if(T/H>0.25)msg.push('T/H='+F(T/H,2)+' 로 동박이 두꺼워 두께 보정 오차가 커집니다.');
+  if(!msg.length)msg.push('정확도: HJ 근사는 W/H 0.1–10에서 오차 0.2% 이내(무한 두께 기준). 실제 제작 오차(예: 폭 ±10%)가 더 큽니다 — 최종 사인오프는 2D/3D field solver 권장.');
+  setHTML('imp_valid',msg.map(m=>'· '+m).join('<br>'));
+  RES.imp={st:st,isSl:isSl,isDiff:isDiff,W:W,H:H,T:T,er:er,S:S,z0:z0,eeff:eeff,zdiff:zdiff,zodd:zodd,zeven:zeven,tpd:tpd,Cp:Cp,Lp:Lp,kc:kc,mesh:MESH};
+  impSolve(); rdlCalc();
+}
+
+function impSolve(){
+  const st=segVal('imp_struct'), isSl=(st==='sl'||st==='dsl'), isDiff=(st==='dms'||st==='dsl');
+  const tgt=N('imp_target'), H=V('imp_h'),T=V('imp_t'),er=N('imp_er'),S=V('imp_s');
+  const mode=($('imp_tscope')||{}).value||'same';
+  const out=$('imp_solve_out'); if(!out)return;
+  if(!(tgt>0&&H>0&&er>1)){out.innerHTML='<div class="ro"><span class="k">목표 임피던스를 입력하세요</span></div>';return;}
+  const wantDiff = mode==='diff' || (mode==='same' && isDiff);
+  const kind = isSl?'sl':'ms';
+  const f=w=>{ if(wantDiff) return coup(w,S,H,T,er,kind).zdiff; return kind==='sl'?sl_eff(w,H,T,er):ms_z(w,H,T,er).z0; };
+  let lo=1e-8,hi=0.05,ok=true;
+  if(f(hi)>tgt||f(lo)<tgt) ok=false;
+  if(ok){for(let i=0;i<200;i++){const m=(lo+hi)/2;const z=f(m);if(!isFinite(z)){hi=m;continue;}if(z>tgt)lo=m;else hi=m;}}
+  const w=(lo+hi)/2, zz=f(w);
+  const mm=w*1e3, mil=w/2.54e-5;
+  out.innerHTML='<div class="ro"><span class="k">필요 선폭 W'+(wantDiff?' (Zdiff='+F(tgt,0)+'Ω)':' (Z₀='+F(tgt,0)+'Ω)')+'</span><span class="v" style="color:#1A73E8">'+F(mm,4)+' mm</span></div>'
+   +'<div class="ro"><span class="k">같은 값</span><span class="v">'+F(mil,1)+' mil  ·  '+F(w*1e6,2)+' µm</span></div>'
+   +'<div class="ro"><span class="k">검증 (역산값 재계산)</span><span class="v">'+F(zz,2)+' Ω  ('+(ok?'오차 '+F(Math.abs(zz-tgt)/tgt*100,2)+'%':'탐색 범위 밖')+')</span></div>';
+  RES.solve={tgt:tgt,w:w,mode:wantDiff?'diff':'single',z:zz,ok:ok};
+}
+
+function rdlCalc(){
+  const W=V('imp_w'),T=V('imp_t'),L=V('imp_len'),H=V('imp_h'),er=N('imp_er'),st=segVal('imp_struct');
+  const el=$('rdl_kpis'); if(!el)return;
+  if(!(W>0&&T>0&&H>0&&er>1)){kpis(el,[{k:'입력 확인',v:'—'}]);return;}
+  const Rdc=RHO/(W*T); // Ω/m
+  const m=(st==='sl'||st==='dsl')?{z0:sl_eff(W,H,T,er),eeff:er}:ms_z(W,H,T,er);
+  const Cp=Math.sqrt(m.eeff)/(C0*m.z0)*1e9; // pF/mm
+  const Cpm=Cp*1e-9; // F/m
+  const rc=0.38*Rdc*Cpm*L*L; // s (분산 RC 50%)
+  kpis(el,[
+    {k:'Z₀',v:F(m.z0,1),u:'Ω'},{k:'R_dc',v:F(Rdc/1000,4),u:'Ω/mm'},
+    {k:'총 R ('+F(L*1e3,1)+'mm)',v:F(Rdc*L,2),u:'Ω'},{k:'RC 지연 (50%)',v:F(rc*1e12,3),u:'ps'}]);
+  RES.rdl={W:W,T:T,L:L,z0:m.z0,Rdc:Rdc/1000,rc:rc};
+}
+
+/* ===================== 7. 손실 ===================== */
+function lossRun(){
+  const kind=segVal('loss_struct'); SLMODEL=segVal('sl_model')||'ipc';
+  const W=V('loss_w'),H=V('loss_h'),T=V('loss_t'),er=N('loss_er'),tand=N('loss_tand'),rough=V('loss_rough'),f=V('loss_f'),len=V('loss_len');
+  if(!(W>0&&H>0&&er>1&&f>0)){kpis($('loss_kpis'),[{k:'입력 확인',v:'—'}]);rows($('loss_rows'),[]);return;}
+  const r=lossCalc(kind,W,H,T,er,tand,rough,f);
+  const dbin=39.3701;
+  const acD=r.ac*NP2DB, adD=r.ad*NP2DB, tot=acD+adD;
+  const acMM=acD/1000, adMM=adD/1000, mmD=tot/1000;
+  kpis($('loss_kpis'),[
+    {k:'총 삽입손실',v:F(mmD,4),u:'dB/mm',hl:true},
+    {k:'같은 값',v:F(tot/dbin,2),u:'dB/in'},
+    {k:'αc (도체)',v:F(acMM,4),u:'dB/mm'},
+    {k:'αd (유전)',v:F(adMM,4),u:'dB/mm'}]);
+  rows($('loss_rows'),[
+    {k:'Skin depth δ @ '+E(f)+'Hz',v:F(r.ds*1e6,3)+' µm'},
+    {k:'표면저항 Rs',v:F(Rsurf(f)*1e3,2)+' mΩ/sq'},
+    {k:'거칠기 보정 Kr (Rq/δ='+F(rough/r.ds,2)+')',v:'×'+F(r.Kr,3)},
+    {k:'길이 '+F(len*1e3,1)+' mm 총 손실',v:F(tot*len,2)+' dB'},
+    {k:'dB/in 환산 (같은 손실)',v:F(tot/dbin,2)+' dB/in'}]);
+  const S=[];
+  for(let i=0;i<=150;i++){const ff=0.05*Math.pow(1000,i/150);const rr=lossCalc(kind,W,H,T,er,tand,rough,ff);
+    S.push([ff,rr.ac*NP2DB/1000,rr.ad*NP2DB/1000,(rr.ac+rr.ad)*NP2DB/1000]);}
+  chart($('lossChart'),{W:360,H:210,xlog:true,ylog:true,xmin:0.05,xmax:50,ymin:3e-4,ymax:1,
+    xlab:'주파수 (Hz)',ylab:'dB/mm',
+    series:[{d:S.map(p=>[p[0],p[3]]),color:'#1A73E8',w:2},{d:S.map(p=>[p[0],p[1]]),color:'#F9AB00'},{d:S.map(p=>[p[0],p[2]]),color:'#1E8E3E'}],
+    marks:[{x:f,label:E(f)+'Hz'}],
+    dots:[]});
+  RES.loss={kind:kind,f:f,ac:acMM,ad:adMM,tot:mmD,len:len,db_total:tot*len,er:er,tand:tand,W:W,H:H};
+}
+
+/* ===================== 8. Via ===================== */
+function viaRun(){
+  const d=V('via_drill'),pad=V('via_pad'),anti=V('via_anti'),Tb=V('via_t'),er=N('via_er'),Ls=V('via_stub'),ft=V('via_ft');
+  const el=$('via_kpis'); if(!el)return;
+  if(!(d>0&&Tb>0&&er>1)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('via_rows'),[]);return;}
+  const Tin=Tb/0.0254,din=d/0.0254,padIn=pad/0.0254,antiIn=anti/0.0254;
+  let Cv=NaN,Lv=NaN,Zv=NaN;
+  if(antiIn>padIn){Cv=1.41*er*Tin*padIn/(antiIn-padIn);}
+  Lv=5.08*Tin*(Math.log(4*Tin/din)+1);
+  if(Cv>0)Zv=Math.sqrt(Lv/Cv*1000);
+  const fres=Ls>0?C0/(4*Ls*Math.sqrt(er)):NaN;
+  const Lmax=ft>0?C0/(4*ft*Math.sqrt(er)):NaN;
+  kpis(el,[
+    {k:'L_via',v:F(Lv,3),u:'nH',hl:true},{k:'C_via',v:F(Cv,3),u:'pF'},
+    {k:'Z_via = √(L/C)',v:F(Zv,1),u:'Ω'},{k:'Stub f_res',v:F(fres/1e9,2),u:'GHz'}]);
+  rows($('via_rows'),[
+    {k:'목표 주파수에서 허용 stub 길이',v:F(Lmax*1e3,3)+' mm  ·  '+F(Lmax/2.54e-5,1)+' mil'},
+    {k:'현재 stub 여유 (L / λ/4)',v:F(Ls/Lmax*100,1)+' %'+(Ls>Lmax?'  ⚠ 초과':'')},
+    {k:'Via 지연 (T 기준)',v:F(Tin*25.4*3.3356*Math.sqrt(er),1)+' ps  (T×tpd)'},
+    {k:'안티패드 여유 (D2−D1)',v:F((anti-pad)*1e6,1)+' µm'}]);
+  RES.via={Lv:Lv,Cv:Cv,Zv:Zv,fres:fres,Lmax:Lmax,Ls:Ls};
+  drawVia();
+}
+
+/* ===================== 9. 크로스토크 ===================== */
+function xtRun(){
+  const kind=segVal('xt_struct'); SLMODEL=segVal('sl_model')||'ipc';
+  const W=V('xt_w'),S=V('xt_s'),H=V('xt_h'),T=V('xt_t'),er=N('xt_er'),Lc=V('xt_len'),tr=V('xt_tr');
+  const el=$('xt_kpis'); if(!el)return;
+  if(!(W>0&&H>0&&er>1&&Lc>0&&tr>0)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('xt_rows'),[]);return;}
+  const c=coup(W,S,H,T,er,kind);
+  const kL=kind==='sl'?0.37*Math.exp(-2.9*(S/H)):0.48*Math.exp(-0.96*(S/H));
+  const kC=kind==='sl'?kL:0.6*kL;
+  const Kb=(kL+kC)/4;
+  const v=C0/Math.sqrt(c.eeff);
+  const Lsat=v*tr/2;
+  const next=Kb*Math.min(1,Lc/Lsat)*100;
+  const nextdB=next>0?20*Math.log10(next/100):-999;
+  const fext=(kind==='sl')?0:Math.min(0.5,Lc/(v*tr)*0.5*(kL-kC))*100;
+  const fextdB=fext>0?20*Math.log10(fext/100):-999;
+  const r3=S/W;
+  kpis(el,[
+    {k:'NEXT',v:F(next,2),u:'%',hl:true},{k:'NEXT (dB)',v:F(nextdB,1),u:'dB'},
+    {k:'FEXT',v:kind==='sl'?'0':F(fext,2),u:kind==='sl'?'%':'%'},{k:'L_sat',v:F(Lsat*1e3,1),u:'mm'}]);
+  const rp=r3>=5?pill('5W 룰 만족 ('+F(r3,1)+'W)','pass'):(r3>=3?pill('3W 룰 만족 ('+F(r3,1)+'W)','warn'):pill('3W 미만 ('+F(r3,1)+'W)','fail'));
+  setHTML('xt_rows','<div class="ro"><span class="k">간격/선폭 비</span><span class="v">'+rp+'</span></div>'
+   +'<div class="ro"><span class="k">결합계수 kL / kC</span><span class="v">'+F(kL*100,2)+' % / '+F(kC*100,2)+' %</span></div>'
+   +'<div class="ro"><span class="k">근단 Kb = (kL+kC)/4</span><span class="v">'+F(Kb*100,2)+' %</span></div>'
+   +'<div class="ro"><span class="k">원단 (모드 지연차)</span><span class="v">'+(kind==='sl'?'0 % (균일 매질 → 이론적 0)':F(fext,2)+' % / '+F(fextdB,1)+' dB · 역상')+'</span></div>'
+   +'<div class="ro"><span class="k">전파 속도 / 포화 길이</span><span class="v">'+F(v/1e6,0)+' mm/ns · '+F(Lsat*1e3,1)+' mm</span></div>');
+  RES.xt={next:next,nextdB:nextdB,fext:fext,Kb:Kb,r3:r3,Lsat:Lsat,kind:kind};
+  drawXt();
+}
+
+/* ===================== 10. Stub / RT / Skew ===================== */
+function stubRun(){
+  const er=N('stub_er'),Ls=V('stub_l'),ft=V('stub_f');
+  if(!(er>1&&Ls>0)){kpis($('stub_kpis'),[{k:'입력 확인',v:'—'}]);return;}
+  const fres=C0/(4*Ls*Math.sqrt(er));
+  const Lmax=C0/(4*ft*Math.sqrt(er));
+  kpis($('stub_kpis'),[
+    {k:'λ/4 공진 주파수',v:F(fres/1e9,2),u:'GHz',hl:true},
+    {k:'목표 f에서 허용 길이',v:F(Lmax*1e3,2),u:'mm'},
+    {k:'현재/허용',v:F(Ls/Lmax*100,0),u:'%'},
+    {k:'여유',v:F((Lmax-Ls)*1e6,0),u:'µm'}]);
+  rows($('stub_rows'),[
+    {k:'허용 길이',v:F(Lmax*1e3,2)+' mm  ·  '+F(Lmax/2.54e-5,1)+' mil'},
+    {k:'Back-drill 필요 여부',v:(Ls>Lmax?'필요 — '+F((Ls-Lmax)*1e6,0)+' µm 제거':'불필요')}]);
+  RES.stub={fres:fres,Lmax:Lmax,Ls:Ls};
+}
+function rtRun(){
+  const tr=V('rt_tr'), bw=V('rt_bw');
+  const kB=0.35/tr, knee=0.5/tr;
+  const trFromBw=0.35/bw;
+  kpis($('rt_kpis'),[
+    {k:'BW (0.35/tr)',v:F(kB/1e9,2),u:'GHz',hl:true},
+    {k:'Knee (0.5/tr)',v:F(knee/1e9,2),u:'GHz'},
+    {k:'BW→tr',v:F(trFromBw*1e12,1),u:'ps'},
+    {k:'tr→길이(λ/4)',v:F(C0/(4*knee*Math.sqrt(3.3))*1e3,1),u:'mm'}]);
+  RES.rt={tr:tr,bw:kB,knee:knee};
+}
+function skRun(){
+  const ee=N('sk_eeff'),dl=V('sk_dl'),dt=V('sk_dt');
+  const psmm=3.3356*Math.sqrt(ee);
+  kpis($('sk_kpis'),[
+    {k:'ΔL → Δt',v:F(dl*1e3*psmm,2),u:'ps',hl:true},
+    {k:'Δt → ΔL',v:F(dt*1e12/psmm,3),u:'mm'},
+    {k:'지연 (ps/mm)',v:F(psmm,2)},{k:'지연 (ps/in)',v:F(psmm*25.4,1)}]);
+  RES.sk={psmm:psmm,dl:dl,dt:dt};
+}
+
+/* ===================== 11. PDN ===================== */
+/* 주파수별 Z_target(f) 마스크 — f ≤ f_knee 평탄, f > f_knee에서 +20 dB/dec */
+function pdnMaskAt(f,Zbase,fknee){
+  if(!(Zbase>0))return NaN;
+  if(!(fknee>0)||f<=fknee)return Zbase;
+  return Zbase*(f/fknee);
+}
+/* AC/DC 예산 · 마스크 파라미터 */
+function pdnSpecCompute(){
+  const Vdd=N('pdn_v'),rip=N('pdn_rip');
+  const mode=segVal('pdn_dimode')||'direct';
+  const iw=$('pdn_i_wrap'),tw=$('pdn_tdp_wrap'),sw=$('pdn_step_wrap');
+  if(iw)iw.classList.toggle('hide',mode==='tdp');
+  if(tw)tw.classList.toggle('hide',mode!=='tdp');
+  if(sw)sw.classList.toggle('hide',mode!=='tdp');
+  const tdp=N('pdn_tdp'),step=N('pdn_step');
+  let imax=NaN,di=NaN;
+  if(mode==='tdp'){
+    if(Vdd>0&&tdp>0){imax=tdp/Vdd;if(step>0)di=imax*step/100;}
+  }else{const v=N('pdn_i');if(v>0)di=v;}
+  const Vrip=(Vdd>0&&rip>0)?Vdd*rip/100:NaN;
+  const Zt=(Vrip>0&&di>0)?Vrip/di:NaN;
+  const vdc=N('pdn_vdc');
+  const Vdc=(vdc>0)?vdc/1000:0;
+  const Zac=(isFinite(Vrip)&&di>0)?(Vrip-Vdc)/di:NaN;
+  const cdie=V('pdn_cdie'),lpkg=V('pdn_lpkg');
+  let fk=V('pdn_fknee'),fkAuto=false;
+  if(!(fk>0)&&cdie>0&&Zt>0){fk=1/(2*PI*cdie*Zt);fkAuto=true;}
+  if(!(fk>0))fk=NaN;
+  const fcp=(cdie>0&&lpkg>0)?1/(2*PI*Math.sqrt(lpkg*cdie)):NaN;
+  const base=segVal('pdn_mask_base')||'zt';
+  const Zbase=(base==='zac')?((Zac>0)?Zac:NaN):Zt;
+  return {Vdd:Vdd,rip:rip,mode:mode,tdp:tdp,step:step,imax:imax,di:di,Vrip:Vrip,Zt:Zt,Vdc:Vdc,Zac:Zac,
+    cdie:cdie,lpkg:lpkg,fknee:fk,fkneeAuto:fkAuto,fcp:fcp,base:base,Zbase:Zbase};
+}
+function pdnSpecRun(s,an){
+  const ke=$('pdn_spec_kpis');
+  if(ke)kpis(ke,[
+    {k:'마스크 기준 Z',v:isFinite(s.Zbase)?F(s.Zbase*1e3,2):'—',u:'mΩ',hl:true},
+    {k:'f_knee',v:isFinite(s.fknee)?F(s.fknee/1e6,2):'—',u:'MHz'},
+    {k:'f_cp 칩-패키지',v:isFinite(s.fcp)?F(s.fcp/1e6,2):'—',u:'MHz'},
+    {k:'최대 마스크 초과',v:an&&an.worst>0?('+'+F(an.worst,1)):'0',u:'dB',gd:!(an&&an.worst>0)}]);
+  const ro=[];
+  ro.push({k:'리플 예산 V_ripple (Vdd×%)',v:isFinite(s.Vrip)?F(s.Vrip*1e3,1)+' mV':'—'});
+  ro.push({k:'Z_target = V_ripple ÷ ΔI',v:isFinite(s.Zt)?F(s.Zt*1e3,2)+' mΩ':'—'});
+  ro.push({k:'ΔI 사용값',v:isFinite(s.di)?F(s.di,2)+' A'+(s.mode==='tdp'?' (TDP '+F(s.tdp,1)+'W ÷ '+F(s.Vdd,2)+'V = '+F(s.imax,2)+'A × '+F(s.step,0)+'%)':''):'— (ΔI 또는 TDP 확인)'});
+  if(s.mode==='tdp')ro.push({k:'I_max (TDP ÷ Vdd)',v:isFinite(s.imax)?F(s.imax,2)+' A':'—'});
+  ro.push({k:'DC IR Drop 몫',v:F(s.Vdc*1e3,1)+' mV'+(isFinite(s.Vrip)&&s.Vrip>0?' ('+F(s.Vdc/s.Vrip*100,1)+'% of 예산)':'')});
+  ro.push({k:'Z_target_AC = (V_ripple − V_dc) ÷ ΔI',v:(isFinite(s.Zac)&&s.Zac>0)?F(s.Zac*1e3,2)+' mΩ':((isFinite(s.Vrip)&&s.Vdc>=s.Vrip)?'— (DC 몫이 예산 초과)':'—')});
+  ro.push({k:'f_knee ('+(s.fkneeAuto?'C_die 자동':'직접 입력')+')',v:isFinite(s.fknee)?F(s.fknee/1e6,2)+' MHz':'—'});
+  ro.push({k:'C_die · L_pkg',v:(isFinite(s.cdie)?F(s.cdie*1e9,2)+' nF':'—')+' · '+(isFinite(s.lpkg)?F(s.lpkg*1e9,2)+' nH':'—')});
+  ro.push({k:'f_cp = 1/(2π√(L_pkg·C_die))',v:isFinite(s.fcp)?F(s.fcp/1e6,2)+' MHz':'—'});
+  if(an){
+    ro.push({k:'마스크 초과 구간',v:an.bands.length?an.bands.slice(0,4).map(b=>E(b.x0)+'~'+E(b.x1)+'Hz').join(', ')+(an.bands.length>4?' 외 '+(an.bands.length-4):''):'없음'});
+    ro.push({k:'최대 초과량',v:(an.worst>0?'+'+F(an.worst,1)+' dB @ '+E(an.worstF)+'Hz':'0 dB')});
+    const cpIn=an.bands.some(b=>isFinite(s.fcp)&&s.fcp>=b.x0&&s.fcp<=b.x1);
+    ro.push({k:'f_cp 위험 여부',v:!isFinite(s.fcp)?'—':(cpIn?pill('마스크 초과 대역 안','fail'):pill('마스크 아래','pass'))});
+  }
+  rows($('pdn_spec_rows'),ro);
+}
+function pdnRun(){
+  const s=pdnSpecCompute();
+  const rowsIn=[];
+  for(let i=1;i<=4;i++){
+    const c=V('c'+i+'_C'),l=V('c'+i+'_L'),r0=V('c'+i+'_R'),n=N('c'+i+'_N');
+    if(c>0&&l>0&&n>0)rowsIn.push({c:c,l:l,r:isFinite(r0)?Math.max(r0,0):0,n:n});
+  }
+  kpis($('pdn_kpis'),[
+    {k:'Z_target (총 예산)',v:isFinite(s.Zt)?F(s.Zt*1e3,2):'—',u:'mΩ',hl:true},
+    {k:'Z_target_AC',v:(isFinite(s.Zac)&&s.Zac>0)?F(s.Zac*1e3,2):'—',u:'mΩ'},
+    {k:'ΔI (사용)',v:isFinite(s.di)?F(s.di,2):'—',u:'A'},
+    {k:'V_ripple',v:isFinite(s.Vrip)?F(s.Vrip*1e3,1):'—',u:'mV'},
+    {k:'커패시터',v:rowsIn.length?(rowsIn.length+'종 '+rowsIn.reduce((a,b)=>a+b.n,0)+'개'):'—'},
+    {k:'총 용량',v:rowsIn.length?F(rowsIn.reduce((a,b)=>a+b.n*b.c,0)*1e6,2):'—',u:'µF'}]);
+  const hasCurve=rowsIn.length>0&&isFinite(s.Zbase)&&s.Zbase>0;
+  let S=[],bands=[],peaks=[],zmax=-1,fmax=0,worst=0,worstF=0;
+  if(hasCurve){
+    const f0=1e3,f1=1e10,NPT=400;
+    for(let k=0;k<=NPT;k++){
+      const f=f0*Math.pow(f1/f0,k/NPT);
+      let yr=0,yi=0;
+      for(const r of rowsIn){const w=2*PI*f;const re=r.r,im=w*r.l-1/(w*r.c);const dd=re*re+im*im;
+        yr+=r.n*re/dd; yi-=r.n*im/dd;}
+      let zr=0,zi=0;const dd=yr*yr+yi*yi;if(dd>0){zr=yr/dd;zi=-yi/dd;}
+      S.push({f:f,z:Math.hypot(zr,zi),m:pdnMaskAt(f,s.Zbase,s.fknee)});
+    }
+    S.forEach(p=>{
+      if(p.z>zmax){zmax=p.z;fmax=p.f;}
+      if(isFinite(p.m)&&p.m>0&&p.z>0){const ov=20*Math.log10(p.z/p.m);if(ov>worst){worst=ov;worstF=p.f;}}
+    });
+    for(let i=1;i<S.length-1;i++){if(S[i].z>S[i-1].z&&S[i].z>=S[i+1].z&&S[i].z>S[i].m)peaks.push({f:S[i].f,z:S[i].z});}
+    let inb=false,st=0;
+    S.forEach(p=>{const over=isFinite(p.m)&&p.z>p.m;
+      if(over&&!inb){inb=true;st=p.f;}if(!over&&inb){inb=false;bands.push({x0:st,x1:p.f});}});
+    if(inb)bands.push({x0:st,x1:S[S.length-1].f});
+  }
+  pdnSpecRun(s,hasCurve?{bands:bands,peaks:peaks,worst:worst,worstF:worstF}:null);
+  if(!hasCurve){chart($('pdnChart'),{xlog:true,ylog:true,xmin:1e3,xmax:1e10,ymin:1e-4,ymax:1e1});rows($('pdn_rows'),[]);RES.pdn=null;return;}
+  const ymin=Math.max(1e-6,Math.min(s.Zbase*0.02,zmax*1e-3)),ymax=Math.max(s.Zbase*40,zmax*3);
+  const marks=[];
+  if(isFinite(s.fknee))marks.push({x:s.fknee,label:'f_knee'});
+  if(isFinite(s.fcp))marks.push({x:s.fcp,label:'f_cp'});
+  chart($('pdnChart'),{W:360,H:220,xlog:true,ylog:true,xmin:1e3,xmax:1e10,ymin:ymin,ymax:ymax,xlab:'주파수 (Hz)',ylab:'|Z| (Ω)',
+    series:[{d:S.map(p=>[p.f,p.z]),color:'#1A73E8',w:2},
+            {d:S.map(p=>[p.f,isFinite(p.m)?p.m:NaN]),color:'#D93025',w:1.4,dash:'5 3'}],
+    target:isFinite(s.fknee)?null:s.Zt,bands:bands,marks:marks,
+    dots:peaks.slice(0,4).map(p=>({x:p.f,y:p.z}))});
+  let rowsOut=[{k:'최대 |Z| (전대역)',v:F(zmax*1e3,2)+' mΩ @ '+E(fmax)+'Hz'}];
+  let z2=-1,f2=0;S.forEach(p=>{if(p.f>=1e6&&p.z>z2){z2=p.z;f2=p.f;}});
+  if(z2>0)rowsOut.push({k:'최대 |Z| (1MHz 이상)',v:F(z2*1e3,2)+' mΩ @ '+E(f2)+'Hz'});
+  if(peaks.length){
+    const top=peaks.slice().sort((a,b)=>b.z-a.z).slice(0,3);
+    top.forEach((p,i)=>rowsOut.push({k:'마스크 초과 피크 '+(i+1),v:F(p.z*1e3,2)+' mΩ @ '+E(p.f)+'Hz  (+'+F(20*Math.log10(p.z/pdnMaskAt(p.f,s.Zbase,s.fknee)),1)+' dB over)'}));
+  }else rowsOut.push({k:'반공진 피크',v:'없음 (마스크 이하)'});
+  rowsOut.push({k:'마스크 초과 구간',v:bands.length?bands.slice(0,4).map(b=>E(b.x0)+'~'+E(b.x1)+'Hz').join(', ')+(bands.length>4?' 외 '+(bands.length-4):''):'없음'});
+  rows($('pdn_rows'),rowsOut);
+  RES.pdn={Zt:s.Zt,ZtAC:s.Zac,di:s.di,Zbase:s.Zbase,base:s.base,fknee:s.fknee,fcp:s.fcp,worst:worst,
+    zmax:zmax,fmax:fmax,peaks:peaks.length,bands:bands.length,rowsIn:rowsIn};
+}
+/* --- SSN (동시 스위칭 노이즈) --- */
+function ssnRun(){
+  const mode=segVal('ssn_mode')||'delta';
+  const dw=$('ssn_di_wrap'),pw=$('ssn_ipin_wrap'),nw=$('ssn_n_wrap');
+  if(dw)dw.classList.toggle('hide',mode==='pin');
+  if(pw)pw.classList.toggle('hide',mode!=='pin');
+  if(nw)nw.classList.toggle('hide',mode!=='pin');
+  const Le=V('ssn_l');
+  let di;
+  if(mode==='pin'){const ip=V('ssn_ipin'),n=N('ssn_n');di=(ip>0&&n>0)?ip*n:NaN;}
+  else di=V('ssn_di');
+  const tr=V('ssn_tr'),vdd=N('ssn_vdd'),limPct=N('ssn_lim');
+  const el=$('ssn_kpis');if(!el)return;
+  if(!(Le>0&&di>0&&tr>0&&vdd>0)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('ssn_rows'),[]);RES.ssn=null;return;}
+  const Vssn=Le*di/tr;
+  const pct=Vssn/vdd*100;
+  const limV=vdd*limPct/100;
+  const ok=isFinite(pct)&&pct<=limPct;
+  const didt=di/tr/1e9;
+  kpis(el,[
+    {k:'V_ssn',v:F(Vssn*1e3,1),u:'mV',hl:true},
+    {k:'Vdd 대비 노이즈',v:F(pct,2),u:'%'+(ok?'':' ⚠')},
+    {k:'허용 한도 ('+F(limPct,1)+'%)',v:F(limV*1e3,1),u:'mV'},
+    {k:'L_eff',v:F(Le*1e9,3),u:'nH'}]);
+  setHTML('ssn_rows','<div class="ro"><span class="k">판정</span><span class="v">'+pill(ok?'PASS':'FAIL',ok?'pass':'fail')+' '+F(Vssn*1e3,1)+' mV / 한도 '+F(limV*1e3,1)+' mV</span></div>'
+   +'<div class="ro"><span class="k">전류 변화율 di/dt</span><span class="v">'+F(didt/1e9,2)+' A/ns · '+F(didt/1e12,2)+' A/ps</span></div>'
+   +'<div class="ro"><span class="k">L 반토막이면 (L/2)</span><span class="v">'+F(Vssn*0.5*1e3,1)+' mV → '+F(pct*0.5,2)+' %</span></div>'
+   +'<div class="ro"><span class="k">tr 두 배면 (2tr)</span><span class="v">'+F(Vssn*0.5*1e3,1)+' mV → '+F(pct*0.5,2)+' %</span></div>'
+   +'<div class="ro"><span class="k">V_ssn에 해당하는 임피던스 (L·di/dt ÷ ΔI)</span><span class="v">'+F(Le/tr*1e9,2)+' mΩ (L/tr)</span></div>');
+  RES.ssn={Le:Le,di:di,tr:tr,vdd:vdd,Vssn:Vssn,pct:pct,limV:limV,ok:ok,mode:mode};
+}
+/* --- 디캡 유효 배치 반경 --- */
+function decapRun(){
+  const f=V('dec_f'),er=N('dec_er'),mode=segVal('dec_mode')||'lam10';
+  const lw=$('dec_lallow_wrap'),hw=$('dec_h_wrap'),ww=$('dec_w_wrap');
+  [[lw,'lallow'],[hw,'lallow'],[ww,'lallow']].forEach(function(p){if(p[0])p[0].classList.toggle('hide',mode!==p[1]);});
+  const el=$('dec_kpis');if(!el)return;
+  if(!(f>0&&er>1)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('dec_rows'),[]);RES.dec=null;return;}
+  const vp=C0/Math.sqrt(er);
+  const lam=vp/f;
+  const tpd=1/vp;
+  const La=V('dec_lallow'),h=V('dec_h'),Wf=V('dec_w');
+  let Rm=NaN,why='';
+  if(mode==='lam10'){Rm=lam/10;why='λ/10 위상 기준';}
+  else if(mode==='lam20'){Rm=lam/20;why='λ/20 위상 기준 (엄격)';}
+  else{if(La>0&&h>0&&Wf>0){Rm=La*Wf/(MU0*h);why='L ≈ µ₀·h·R/W ≤ L_allow';}}
+  const rt=2*Rm*tpd;
+  const ph=360*f*Rm*tpd;
+  kpis(el,[
+    {k:'R_max',v:isFinite(Rm)?F(Rm*1e3,2):'—',u:'mm',hl:true},
+    {k:'λ @ '+F(f/1e6,0)+'MHz',v:F(lam*1e3,1),u:'mm'},
+    {k:'왕복 지연 2·tpd',v:isFinite(rt)?F(rt*1e12,1):'—',u:'ps'},
+    {k:'편도 위상 (R_max)',v:isFinite(ph)?F(ph,1):'—',u:'°'}]);
+  const rowsO=[
+    {k:'기준',v:why||'—'},
+    {k:'R_max (mil)',v:isFinite(Rm)?F(Rm/2.54e-5,0)+' mil':'—'},
+    {k:'파장 λ',v:F(lam*1e3,1)+' mm · λ/4 '+F(lam/4*1e3,1)+' mm'},
+    {k:'전파 지연 tpd',v:F(tpd*1e12,3)+' ps/mm ('+F(tpd*1e12*25.4,1)+' ps/in)'},
+    {k:'10 mm 배치 시 위상',v:F(360*f*0.01*tpd,1)+' ° (편도)'}];
+  if(mode==='lallow'&&isFinite(Rm))rowsO.push({k:'L_allow 소진 시 실효 인덕턴스',v:F(MU0*h*Rm/Wf*1e9,3)+' nH'});
+  if(mode==='lallow'&&!(Rm>0))rowsO.push({k:'L_allow 기반 계산',v:'L_allow · h · W 를 모두 입력하세요'});
+  rows($('dec_rows'),rowsO);
+  RES.dec={f:f,er:er,lam:lam,Rm:Rm,rt:rt,mode:mode};
+  drawDec();
+}
+
+/* --- 파워·그라운드 플레인 용량 · 공진 --- */
+function planeRun(){
+  const W=V('pl_w'),Lp=V('pl_l'),d=V('pl_d'),er=N('pl_er');
+  const el=$('pl_kpis'); if(!el)return;
+  if(!(W>0&&Lp>0&&d>0&&er>1)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('pl_rows'),[]);RES.plane=null;return;}
+  const A=W*Lp;
+  const C=8.8541878128e-12*er*A/d;
+  const vp=C0/Math.sqrt(er);
+  const f10=vp/(2*W),f01=vp/(2*Lp);
+  const f11=(vp/2)*Math.sqrt(1/(W*W)+1/(Lp*Lp));
+  const pFmm2=C*1e12/(A*1e6);
+  kpis(el,[
+    {k:'C_plane',v:(C*1e12>=1000?F(C*1e9,2):F(C*1e12,1)),u:(C*1e12>=1000?'nF':'pF'),hl:true},
+    {k:'f_TM10 (폭)',v:F(f10/1e9,3),u:'GHz'},
+    {k:'f_TM01 (길이)',v:F(f01/1e9,3),u:'GHz'},
+    {k:'f_TM11',v:F(f11/1e9,3),u:'GHz'}]);
+  rows($('pl_rows'),[
+    {k:'면적',v:F(A*1e6,0)+' mm²'},
+    {k:'단위 면적당 용량',v:F(pFmm2,2)+' pF/mm²'},
+    {k:'최저 공진',v:F(Math.min(f10,f01)/1e9,3)+' GHz @ λ/2 '+F(vp/Math.max(f10,f01)*1e3,0)+' mm'},
+    {k:'1GHz에서 |Z_C|',v:F(1/(2*PI*1e9*C)*1e3,2)+' mΩ'},
+    {k:'모드 간격 (TM10−TM01)',v:F(Math.abs(f10-f01)/1e9,3)+' GHz (정사각이면 0)'}]);
+  RES.plane={C:C,f10:f10,f01:f01,f11:f11,A:A,pFmm2:pFmm2};
+}
+/* --- 전원 비아 어레이 --- */
+function pvaRun(){
+  const h=V('pva_h'),r=V('pva_r'),P=V('pva_p'),Lt=V('pva_lt'),I=V('pva_i');
+  const el=$('pva_kpis'); if(!el)return;
+  if(!(h>0&&r>0&&P>r)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('pva_rows'),[]);RES.pva=null;return;}
+  const Lpair=(MU0*h/PI)*(Math.log(P/r)+0.25);
+  const N=(Lt>0)?Math.max(1,Math.ceil(Lpair/Lt)):NaN;
+  const Nrec=(Lt>0)?Math.max(1,Math.ceil(Lpair/(0.8*Lt))):NaN;
+  const Leff=isFinite(N)?Lpair/N:NaN;
+  const Rv=RHO*h/(PI*r*r);
+  const Rloop=2*Rv;
+  const dV=isFinite(N)?I*Rloop/N:NaN;
+  const hIn=h/0.0254,dIn=(2*r)/0.0254;
+  const L1=5.08*hIn*(Math.log(4*hIn/dIn)+1);
+  kpis(el,[
+    {k:'L_pair (한 쌍)',v:F(Lpair*1e12,1),u:'pH',hl:true},
+    {k:'N_min (L_target)',v:isFinite(N)?N+'':'—',u:'쌍'},
+    {k:'L_eff @N_min',v:isFinite(Leff)?F(Leff*1e12,1):'—',u:'pH'},
+    {k:'IR Drop @'+F(I,1)+'A',v:isFinite(dV)?F(dV*1e3,3):'—',u:'mV'}]);
+  rows($('pva_rows'),[
+    {k:'L_target',v:Lt>0?F(Lt*1e12,0)+' pH':'—'},
+    {k:'권장 N (+20% 여유)',v:isFinite(Nrec)?Nrec+' 쌍':'—'},
+    {k:'단일 비아 L (Johnson–Graham 참고)',v:F(L1,2)+' nH'},
+    {k:'비아 1개 R_dc',v:F(Rv*1e3,3)+' mΩ (h '+F(h*1e3,2)+'mm, r '+F(r*1e6,0)+'µm)'},
+    {k:'N쌍 병렬 R',v:isFinite(N)?F(Rloop/N*1e3,3)+' mΩ':'—'},
+    {k:'피치/직경 비',v:F(P/(2*r),2)+' (클수록 상호결합↓)'}]);
+  RES.pva={Lpair:Lpair,N:N,Leff:Leff,dV:dV,Rv:Rv,Lt:Lt,I:I};
+}
+/* --- PI 총합 리플 예산 --- */
+function pbRun(){
+  const vdd=N('pb_vdd'),lim=N('pb_lim'),ir=N('pb_ir'),ac=N('pb_ac'),sn=N('pb_ssn');
+  const el=$('pb_kpis'); if(!el)return;
+  if(!(vdd>0&&lim>0)||!isFinite(ir)||!isFinite(ac)||!isFinite(sn)){
+    kpis(el,[{k:'입력 확인',v:'—'}]);rows($('pb_rows'),[]);RES.pb=null;return;}
+  const tot=ir+ac+sn;
+  const rss=Math.sqrt(ir*ir+ac*ac+sn*sn);
+  const allowed=vdd*lim*10;
+  const pct=tot/(vdd*1000)*100;
+  const ok=tot<=allowed;
+  const items=[['DC IR',ir],['AC PDN',ac],['SSN',sn]].sort(function(a,b){return b[1]-a[1];});
+  const dom=items[0];
+  kpis(el,[
+    {k:'총 리플 (산술합)',v:F(tot,1),u:'mV',hl:true},
+    {k:'Vdd 대비',v:F(pct,2),u:'%'+(ok?'':' ⚠')},
+    {k:'허용 한도 (±'+F(lim,1)+'%)',v:F(allowed,1),u:'mV'},
+    {k:'여유 / 초과',v:(allowed-tot>=0?'+':'')+F(allowed-tot,1),u:'mV'}]);
+  setHTML('pb_rows','<div class="ro"><span class="k">판정 (산술합 기준)</span><span class="v">'+pill(ok?'PASS':'FAIL',ok?'pass':'fail')+'</span></div>'
+   +'<div class="ro"><span class="k">RSS 합 (√Σa²)</span><span class="v">'+F(rss,1)+' mV → '+F(rss/(vdd*1000)*100,2)+' % '+pill(rss<=allowed?'PASS':'FAIL',rss<=allowed?'pass':'fail')+'</span></div>'
+   +'<div class="ro"><span class="k">최대 기여 항목</span><span class="v">'+dom[0]+' '+F(dom[1],1)+' mV ('+F(dom[1]/tot*100,0)+'%)</span></div>'
+   +items.map(function(it){return '<div class="ro"><span class="k">'+it[0]+'</span><span class="v">'+F(it[1],1)+' mV ('+F(it[1]/tot*100,0)+'%)</span></div>';}).join('')
+   +'<div class="ro"><span class="k">'+dom[0]+' 절반이면</span><span class="v">총 '+F(tot-dom[1]/2,1)+' mV → '+F((tot-dom[1]/2)/(vdd*1000)*100,2)+' %</span></div>');
+  RES.pb={tot:tot,rss:rss,allowed:allowed,pct:pct,ok:ok,dom:dom[0]};
+}
+/* --- TSV (다이 · 인터포저 · 신호/전원 · 캐스케이드) --- */
+function tsvCore(D,Hh,tox,P,rho,f,mat){
+  const r=D/2,rox=r+Math.max(tox,0);
+  const eox=(mat==='rdl')?3.2:3.9;
+  const Cox=2*PI*8.8541878128e-12*eox*Hh/Math.log(rox/r);
+  const Ls=(MU0*Hh/(2*PI))*(Math.log(2*Hh/r)-1);
+  const Rdc=RHO*Hh/(PI*r*r);
+  const ds=skinDepth(f);
+  const rIn=Math.max(r-ds,1e-9);
+  const Rhf=RHO*Hh/(PI*(r*r-rIn*rIn));
+  const sig=1/(rho*0.01);
+  const Rout=Math.max(P/2,rox*1.02);
+  const Gsi=(mat==='rdl')?0:2*PI*sig*Hh/Math.log(Rout/rox);
+  const M=Math.min(0.9*Ls,(MU0*Hh/(2*PI))*Math.max(0,Math.log(2*Hh/Math.max(P,1e-12))));
+  const es=(mat==='rdl')?3.2:11.7;
+  const Css=PI*8.8541878128e-12*es*Hh/Math.acosh(Math.max(1.0001,P/D));
+  return {D:D,H:Hh,tox:tox,P:P,rho:rho,mat:mat,r:r,rox:rox,Cox:Cox,Ls:Ls,Rdc:Rdc,Rhf:Rhf,ds:ds,Gsi:Gsi,M:M,Css:Css,Z0:Math.sqrt(Ls/Cox)};
+}
+function tsvRun(){
+  const el=$('tsv_sig_kpis'); if(!el)return;
+  const f=V('tsv_f'),I=N('tsv_i'),irlim=N('tsv_irlim'),Lt=V('tsv_lt'),Rt=V('tsv_rt'),own=N('tsv_own');
+  const dd=tsvCore(V('tsv_dd'),V('tsv_hd'),V('tsv_oxd'),V('tsv_pd'),N('tsv_rhod'),f,'si');
+  const itype=segVal('tsv_itype')||'si';
+  const di=tsvCore(V('tsv_di'),V('tsv_hi'),V('tsv_oxi'),V('tsv_pi'),N('tsv_rhoi'),f,itype);
+  const rw=$('tsv_rhoi_wrap'); if(rw)rw.classList.toggle('hide',itype==='rdl');
+  const mode=segVal('tsv_mode')||'se';
+  const seBox=document.querySelector('[data-seg="tsv_sg_se"]'),dfBox=document.querySelector('[data-seg="tsv_sg_df"]');
+  if(seBox)seBox.classList.toggle('hide',mode!=='se');
+  if(dfBox)dfBox.classList.toggle('hide',mode!=='diff');
+  const segRow=(nm,c)=>'<div class="ro"><span class="k">'+nm+'</span><span class="v">C '+F(c.Cox*1e15,0)+'fF · L '+F(c.Ls*1e12,1)+'pH · R_dc '+F(c.Rdc*1e3,1)+'mΩ</span></div>';
+  setHTML('tsv_seg_rows',segRow('Si Die (D '+F(dd.D*1e6,0)+'µm)',dd)+segRow('Interposer (D '+F(di.D*1e6,0)+'µm, '+(itype==='rdl'?'RDL·Glass':'Si')+')',di));
+  if(!(dd.D>0&&dd.H>0&&f>0)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('tsv_sig_rows'),[]);return;}
+  /* ---- 신호 ---- */
+  const NgMap={g1:1,g2:2,g05:0.5,g025:0.25,gssg:1,gss:0.5};
+  const sgm=segVal(mode==='se'?'tsv_sg_se':'tsv_sg_df');
+  const Ng=NgMap[sgm]||1;
+  const c=dd;
+  const Lloop=c.Ls*(1+1/Ng)-2*c.M*Ng/(Ng+1);
+  const Ctot=(mode==='diff')?(c.Cox+c.Css):c.Cox;
+  const Lodd=(mode==='diff')?(c.Ls-c.M):Lloop;
+  const Z=(mode==='diff')?2*Math.sqrt(Math.max(Lodd,0)/Ctot):Math.sqrt(Math.max(Lloop,0)/Ctot);
+  const zOf=ng=>{const L=c.Ls*(1+1/ng)-2*c.M*ng/(ng+1);const Ld=(mode==='diff')?(c.Ls-c.M):L;return (mode==='diff')?2*Math.sqrt(Math.max(Ld,0)/Ctot):Math.sqrt(Math.max(L,0)/Ctot);};
+  const zt=N('tsv_zt');
+  const cands=(mode==='se')?[{k:'g1',Ng:1},{k:'g2',Ng:2},{k:'g05',Ng:0.5},{k:'g025',Ng:0.25}]:[{k:'gssg',Ng:1},{k:'gss',Ng:0.5},{k:'g025',Ng:0.25}];
+  let rec=null;
+  if(zt>0){cands.forEach(cd=>{if(!rec&&zOf(cd.Ng)<=zt)rec=cd;});}
+  const lbl={g1:'1:1 (SG)',g2:'1:2 (GSG)',g05:'2:1 (S2:G1)',g025:'4:1 (S4:G1)',gssg:'GSSG (2:2)',gss:'GSS (2:1)'};
+  const nsig=N('tsv_nsig');
+  const gndNeed=(nsig>0)?Math.ceil(nsig*Ng):NaN;
+  const xt=10*Math.log10(Ng);
+  kpis(el,[
+    {k:(mode==='diff'?'Z_diff = 2·Z_odd':'Z_tsv'),v:F(Z,1),u:'Ω',hl:true},
+    {k:'L_loop',v:F(Lloop*1e12,1),u:'pH'},
+    {k:'필요 GND TSV',v:isFinite(gndNeed)?gndNeed+'':'—',u:'개'},
+    {k:'S:G 패턴',v:(Ng*2===Math.round(Ng*2)?(Ng>=1?('1:'+F(Ng,1).replace('.0','')):('1 : '+F(1/Ng,0))):'—')}]);
+  const risk=(dd.rho>=500?['낮음','pass','무시 가능']:(dd.rho>=100?['보통','warn','커플링·손실 주의']:['높음','fail','저항성 손실 큼 — HR-Si 권장']));
+  setHTML('tsv_sig_rows','<div class="ro"><span class="k">패턴 (GTSV/신호)</span><span class="v">'+(lbl[sgm]||'—')+' · Ng '+F(Ng,2)+'</span></div>'
+   +'<div class="ro"><span class="k">루프 인덕턴스 L_loop</span><span class="v">'+F(Lloop*1e12,1)+' pH (L_s '+F(c.Ls*1e12,1)+' · M '+F(c.M*1e12,1)+')</span></div>'
+   +'<div class="ro"><span class="k">C_ox'+(mode==='diff'?' + C_ss':'')+'</span><span class="v">'+F(c.Cox*1e15,0)+' fF'+(mode==='diff'?' + '+F(c.Css*1e15,1)+' fF':'')+'</span></div>'
+   +'<div class="ro"><span class="k">'+(mode==='diff'?'Z_odd / Z_diff':'특성 임피던스')+'</span><span class="v">'+(mode==='diff'?F(Z/2,1)+' Ω / '+F(Z,1)+' Ω':F(Z,1)+' Ω')+'</span></div>'
+   +'<div class="ro"><span class="k">GND 비율 효과 (1:1 기준)</span><span class="v">'+(xt>=0?'+':'')+F(xt,1)+' dB 크로스토크 개선</span></div>'
+   +'<div class="ro"><span class="k">신호 '+F(nsig,0)+'개 기준 필요 GND</span><span class="v">'+(isFinite(gndNeed)?gndNeed+' 개':'—')+'</span></div>'
+   +'<div class="ro"><span class="k">권장 패턴 (Z_target '+F(zt,0)+'Ω)</span><span class="v" style="color:#1A73E8">'+(rec?lbl[rec.k]+' → GND '+Math.ceil(nsig*rec.Ng)+'개':'더 촘촘한 GND 필요 (4:1 미달)')+'</span></div>'
+   +'<div class="ro"><span class="k">Si 기판 손실 ('+F(dd.rho,0)+' Ω·cm)</span><span class="v">'+pill(risk[0]+' — '+risk[2],risk[1])+'</span></div>'
+   +'<div class="ro"><span class="k">G_Si / 코너 주파수</span><span class="v">'+F(c.Gsi*1e3,3)+' mS / '+F((c.Gsi/(2*PI*c.Cox))/1e9,2)+' GHz</span></div>');
+  /* ---- 전원 ---- */
+  const ph=(di.D>0&&di.H>0)?di:dd;
+  const Lpair=(MU0*ph.H/PI)*(Math.log(Math.max(ph.P,ph.D)/ph.D)+0.25);
+  const Rpair=2*ph.Rdc;
+  const Nl=(Lt>0)?Math.ceil(Lpair/Lt):NaN;
+  const Nir=(I>0&&irlim>0)?Math.ceil(I*Rpair/(irlim*1e-3)):NaN;
+  const Nr=(Rt>0)?Math.ceil(Rpair/(Rt*1e-3)):NaN;
+  const cand=[Nl,Nir,Nr].filter(isFinite);
+  const Npg=cand.length?Math.max.apply(null,cand):NaN;
+  const okp=isFinite(own)&&isFinite(Npg)?(own>=Npg):null;
+  const el2=$('tsv_pwr_kpis');
+  if(el2)kpis(el2,[
+    {k:'필요 P/G 쌍',v:isFinite(Npg)?Npg+'':'—',u:'쌍',hl:true},
+    {k:'L_pair (한 쌍)',v:F(Lpair*1e12,1),u:'pH'},
+    {k:'IR Drop @'+F(I,2)+'A',v:isFinite(Npg)?F(I*Rpair/Npg*1e3,3):'—',u:'mV'},
+    {k:'보유 대비',v:(okp===null?'—':(okp?'PASS':'부족 '+F(Npg-own,0)+'쌍'))}]);
+  setHTML('tsv_pwr_rows','<div class="ro"><span class="k">판정 ('+F(own,0)+'쌍 보유)</span><span class="v">'+(okp===null?'—':pill(okp?'PASS':'FAIL',okp?'pass':'fail'))+'</span></div>'
+   +'<div class="ro"><span class="k">L_target 기준 개수</span><span class="v">'+(isFinite(Nl)?Nl+' 쌍':'—')+' (L '+F(Lt*1e12,0)+' pH)</span></div>'
+   +'<div class="ro"><span class="k">IR 한도 기준 개수</span><span class="v">'+(isFinite(Nir)?Nir+' 쌍':'—')+' ('+F(irlim,0)+' mV)</span></div>'
+   +'<div class="ro"><span class="k">R_target 기준 개수</span><span class="v">'+(isFinite(Nr)?Nr+' 쌍':'—')+' ('+F(Rt*1e3,2)+' mΩ)</span></div>'
+   +'<div class="ro"><span class="k">Return GND TSV</span><span class="v">'+(isFinite(Npg)?Npg+' 개 (P와 동수)':'—')+'</span></div>'
+   +'<div class="ro"><span class="k">P/G 쌍 병렬 결과</span><span class="v">'+(isFinite(Npg)?'L '+F(Lpair/Npg*1e12,1)+' pH · R '+F(Rpair/Npg*1e3,3)+' mΩ':'—')+'</span></div>'
+   +'<div class="ro"><span class="k">기준 TSV</span><span class="v">'+(ph===di?'인터포저':'Si Die')+' D '+F(ph.D*1e6,0)+'µm · R_dc '+F(ph.Rdc*1e3,2)+' mΩ</span></div>');
+  /* ---- 캐스케이드 ---- */
+  const ubR=V('tsv_ubr'),ubL=V('tsv_ubl'),pvR=V('tsv_pvr'),pvL=V('tsv_pvl');
+  const fin=v=>isFinite(v)?v:0;
+  const Ldie=(MU0*dd.H/PI)*(Math.log(Math.max(dd.P,dd.D)/dd.D)+0.25);
+  const Lint=(MU0*ph.H/PI)*(Math.log(Math.max(ph.P,ph.D)/ph.D)+0.25);
+  const segs=[
+    {n:'Si Die TSV',R:2*dd.Rdc,L:Ldie,C:dd.Cox},
+    {n:'uBump',R:fin(ubR),L:fin(ubL),C:0},
+    {n:'Interposer TSV',R:2*ph.Rdc,L:Lint,C:ph.Cox},
+    {n:'Pkg 기판 Via',R:fin(pvR),L:fin(pvL),C:0}
+  ];
+  const Rt2=segs.reduce((a,b)=>a+b.R,0),Lt2=segs.reduce((a,b)=>a+b.L,0);
+  const RC=segs.reduce((a,b)=>a+0.38*b.R*b.C,0);
+  const IRt=I*Rt2;
+  const Rmax=segs.reduce((a,b)=>b.R>a.R?b:a,segs[0]);
+  const Lmax=segs.reduce((a,b)=>b.L>a.L?b:a,segs[0]);
+  const el3=$('tsv_cas_kpis');
+  if(el3)kpis(el3,[
+    {k:'R_total',v:F(Rt2*1e3,2),u:'mΩ',hl:true},
+    {k:'L_total',v:F(Lt2*1e12,0),u:'pH'},
+    {k:'IR Drop @'+F(I,2)+'A',v:F(IRt*1e3,2),u:'mV'},
+    {k:'RC 지연 합',v:F(RC*1e15,1),u:'fs'}]);
+  setHTML('tsv_cas_rows',segs.map(sg=>'<div class="ro"><span class="k">'+sg.n+'</span><span class="v">R '+F(sg.R*1e3,1)+' mΩ ('+F(sg.R/Rt2*100,0)+'%) · L '+F(sg.L*1e12,0)+' pH ('+F(sg.L/Lt2*100,0)+'%)</span></div>').join('')
+   +'<div class="ro"><span class="k">병목 — 저항</span><span class="v">'+Rmax.n+' ('+F(Rmax.R/Rt2*100,0)+'%)</span></div>'
+   +'<div class="ro"><span class="k">병목 — 인덕턴스</span><span class="v">'+Lmax.n+' ('+F(Lmax.L/Lt2*100,0)+'%)</span></div>'
+   +'<div class="ro"><span class="k">총 지연 (L/R 기반)</span><span class="v">L/R '+F(Lt2/Rt2*1e12,1)+' ps · 시정수</span></div>');
+  drawTsv(mode,dd,segs);
+  RES.tsv={dd:dd,di:di,mode:mode,Ng:Ng,Z:Z,Lloop:Lloop,Ng_need:gndNeed,Lpair:Lpair,Rpair:Rpair,N:Npg,IRp:(isFinite(Npg)?I*Rpair/Npg:NaN),own:own,okp:okp,Rt:Rt2,Lt:Lt2,IR:IRt,RC:RC,I:I,Ng2:Ng};
+}
+function drawTsv(mode,dd,segs){
+  const el=$('tsvFig'); if(!el)return;
+  if(!dd||!(dd.D>0))return;
+  const X0=28,X1=332;
+  const cy=36, rr=Math.max(5,Math.min(11,dd.D*1e6*0.45)), gap=Math.max(15,Math.min(34,dd.P*1e6*0.55));
+  const cols=(mode==='diff')?['G','S','S','G']:['G','S','G'];
+  const start=180-(cols.length-1)*gap/2;
+  let s='';
+  cols.forEach((cc,i)=>{
+    const x=start+i*gap;
+    s+='<circle cx="'+x+'" cy="'+cy+'" r="'+rr+'" fill="'+(cc==='G'?'#E8EAED':'#C77C2E')+'" stroke="'+(cc==='G'?'#9AA0A6':'#8D5220')+'"/>';
+    s+=svgT(x,cy+3.4,cc,8,cc==='G'?'#5F6368':'#FFFFFF');
+  });
+  s+=hDim(start,start+gap,cy+rr+11,'P '+F(dd.P*1e6,0)+'µm',FGG);
+  s+=svgT(180,13,(mode==='diff'?'차동 G-S-S-G 배치':'싱글 G-S-G 배치'),9,'#3C4043');
+  const y0=78,bh=26,gp=7,tint=['#E8F0FE','#FEF7E0','#E6F4EA','#FCE8E6'];
+  (segs||[]).forEach((sg,i)=>{
+    const y=y0+i*(bh+gp);
+    s+='<rect x="'+X0+'" y="'+y+'" width="'+(X1-X0)+'" height="'+bh+'" rx="7" fill="'+tint[i%4]+'" stroke="#DADCE0"/>';
+    s+=svgT(X0+9,y+16,sg.n,9.5,'#3C4043','start');
+    s+=svgT(X1-9,y+16,'R '+F(sg.R*1e3,1)+'mΩ · L '+F(sg.L*1e12,0)+'pH',8.5,'#5F6368','end');
+    if(i<segs.length-1)s+='<path d="M180 '+(y+bh)+' v'+gp+' m-4 -3 l4 3 l4 -3" fill="none" stroke="#9AA0A6" stroke-width="1"/>';
+  });
+  el.setAttribute('viewBox','0 0 360 220');
+  el.innerHTML=s;
+}
+/* ===================== 12. 채널 마진 ===================== */
+const CH_PRESETS={
+  'DDR5-6400':{rate:6.4,mod:'NRZ',nyq:3.2,budget:12,src:'참고'},
+  'PCIe Gen3':{rate:8,mod:'NRZ',nyq:4,budget:22,src:'PCI-SIG'},
+  'PCIe Gen4':{rate:16,mod:'NRZ',nyq:8,budget:28,src:'PCI-SIG'},
+  'PCIe Gen5':{rate:32,mod:'NRZ',nyq:16,budget:36,src:'PCI-SIG'},
+  'PCIe Gen6':{rate:64,mod:'PAM4',nyq:16,budget:32,src:'PCI-SIG'},
+  'PCIe Gen7':{rate:128,mod:'PAM4',nyq:32,budget:37,src:'PCI-SIG'},
+  'UCIe 24G':{rate:24,mod:'NRZ',nyq:12,budget:20,src:'참고'},
+  'UCIe 32G':{rate:32,mod:'NRZ',nyq:16,budget:22,src:'참고'},
+  'USB4 Gen3':{rate:20,mod:'NRZ',nyq:10,budget:23,src:'참고'}
+};
+function chRun(setFromRate){
+  const mod=$('ch_mod').value, rate=N('ch_rate');
+  if(setFromRate&&rate>0){const ny=mod==='PAM4'?rate/4:rate/2;$('ch_nyq').value=F(ny,3);}
+  const nyq=V('ch_nyq'), il=N('ch_il'), rl=N('ch_rl'), budget=N('ch_budget');
+  const ilAbs=Math.abs(il);
+  const margin=budget-ilAbs;
+  const cls=margin>=3?'pass':(margin>=0?'warn':'fail');
+  const txt=margin>=3?'PASS':(margin>=0?'MARGINAL':'FAIL');
+  setHTML('ch_out','<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">'+pill(txt,cls)
+    +'<span style="font-size:13px;color:#5F6368">Nyquist <b>'+F(nyq/1e9,2)+' GHz</b>에서 예산 여유 <b>'+F(margin,1)+' dB</b></span></div>');
+  rows($('ch_rows'),[
+    {k:'Nyquist 주파수',v:F(nyq/1e9,2)+' GHz ('+(mod==='PAM4'?'rate/4':'rate/2')+')'},
+    {k:'채널 IL',v:'−'+F(ilAbs,1)+' dB'},
+    {k:'IL 예산',v:F(budget,1)+' dB'},
+    {k:'여유 (budget − IL)',v:F(margin,1)+' dB'},
+    {k:'Return Loss',v:F(rl,1)+' dB '+(rl<10?'⚠ 낮음(반사 위험)':'OK')},
+    {k:'판정 기준',v:'PASS ≥ +3 dB · MARGINAL 0~3 dB · FAIL &lt; 0'}]);
+  setHTML('ch_note','프리셋을 누르면 변조·레이트·Nyquist·예산이 함께 채워집니다. PCIe 값은 PCI-SIG 공표 채널 손실 예산(Gen3 22dB@4GHz, Gen4 28dB@8GHz, Gen5 36dB@16GHz, Gen6 32dB@16GHz, Gen7 37dB@32GHz)입니다.');
+  RES.ch={mod:mod,rate:rate,nyq:nyq,il:ilAbs,budget:budget,margin:margin,verdict:txt,rl:rl};
+}
+
+/* ===================== 13. Touchstone ===================== */
+function parseTouchstone(txt){
+  const out={nport:2,fmt:'MA',unit:1e9,param:'S',ref:50,recs:[],err:null};
+  let nums=[];
+  const lines=txt.split(/\r?\n/);
+  for(const raw of lines){
+    const line=raw.split('!')[0].trim();
+    if(!line)continue;
+    if(line[0]==='#'){
+      const t=line.slice(1).toUpperCase().replace(/[,\t]/g,' ').split(/\s+/).filter(Boolean);
+      for(let i=0;i<t.length;i++){
+        const x=t[i];
+        if(x==='HZ')out.unit=1;else if(x==='KHZ')out.unit=1e3;else if(x==='MHZ')out.unit=1e6;else if(x==='GHZ')out.unit=1e9;
+        else if(['S','Y','Z','H','G'].indexOf(x)>=0)out.param=x;
+        else if(['MA','DB','RI'].indexOf(x)>=0)out.fmt=x;
+        else if(x==='R')out.ref=parseFloat(t[i+1]);
+      }
+      continue;
+    }
+    if(line[0]==='['){
+      const m=line.match(/^\[([^\]]+)\]\s*(.*)$/);
+      if(m){const key=m[1].toLowerCase().trim(),val=(m[2]||'').trim().toUpperCase();
+        if(key.indexOf('number of ports')>=0)out.nport=parseInt(val)||2;
+        if(key.indexOf('two-port')>=0||key.indexOf('data format')>=0){if(['MA','DB','RI'].indexOf(val)>=0)out.fmt=val;}
+        if(key.indexOf('parameter')>=0&&val){out.param=val[0];}
+      }
+      continue;
+    }
+    const parts=line.split(/[\s,;]+/).filter(Boolean).map(Number);
+    if(parts.length&&!parts.some(isNaN))nums=nums.concat(parts);
+  }
+  const per=2*out.nport*out.nport;
+  let i=0;
+  while(i+per+1<=nums.length){
+    const f=nums[i]*out.unit;i++;
+    const v=nums.slice(i,i+per);i+=per;
+    out.recs.push({f:f,v:v});
+  }
+  if(!out.recs.length)out.err='데이터 행을 찾지 못했습니다';
+  return out;
+}
+function cplx(a,b,fmt){
+  if(fmt==='RI')return[a,b];
+  if(fmt==='MA'){const t=b*PI/180;return[a*Math.cos(t),a*Math.sin(t)];}
+  const m=Math.pow(10,a/20),t=b*PI/180;return[m*Math.cos(t),m*Math.sin(t)];
+}
+/* ===================== 13. Touchstone (다중 비교 · 스미스 · 채널 연동) ===================== */
+const S2PMAX=6, S2PCOLORS=['#1A73E8','#1E8E3E','#D93025','#F9AB00','#9334E6','#00838F'];
+let S2PFILES=[], S2P=null, S2PID=0;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function arrMax(arr,i){let m=-Infinity;const n=arr?arr.length:0;for(let k=0;k<n;k++){const v=i?arr[k][i]:arr[k];if(v>m)m=v;}return m;}
+function thin(arr,max){if(!arr||arr.length<=max)return arr||[];const out=[],st=Math.ceil(arr.length/max);for(let i=0;i<arr.length;i+=st)out.push(arr[i]);const last=arr[arr.length-1];if(out[out.length-1]!==last)out.push(last);return out;}
+function baseFile(){return S2PFILES.length?S2PFILES[0]:null;}
+function visFiles(){return S2PFILES.filter(f=>f.visible);}
+function recolor(){S2PFILES.forEach((f,i)=>{f.color=S2PCOLORS[i%S2PCOLORS.length];});}
+function uniqueSPName(n){const b=n||'file';let name=b,k=2;while(S2PFILES.some(f=>f.name===name)){name=b+' ('+(k++)+')';}return name;}
+function s2pInterp(arr,f){
+  if(!arr||!arr.length)return NaN;
+  if(f<=arr[0][0])return arr[0][1];
+  const L=arr.length-1;
+  if(f>=arr[L][0])return arr[L][1];
+  for(let i=1;i<=L;i++){if(arr[i][0]>=f){const a=arr[i-1],b=arr[i];const t=(f-a[0])/(b[0]-a[0]);return a[1]+(b[1]-a[1])*t;}}
+  return arr[L][1];
+}
+function s2pInterpG(arr,f){
+  if(!arr||!arr.length)return null;
+  if(f<=arr[0][0])return [arr[0][1],arr[0][2]];
+  const L=arr.length-1;
+  if(f>=arr[L][0])return [arr[L][1],arr[L][2]];
+  for(let i=1;i<=L;i++){if(arr[i][0]>=f){const a=arr[i-1],b=arr[i];const t=(f-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}}
+  return [arr[L][1],arr[L][2]];
+}
+function addSParam(txt,name){
+  if(S2PFILES.length>=S2PMAX){toast('비교는 최대 '+S2PMAX+'개까지 — 하나를 삭제하고 추가하세요');return false;}
+  let d;
+  try{d=parseTouchstone(txt);}catch(e){toast('파싱 실패: '+(e.message||e));return false;}
+  if(d.err||!d.recs.length){toast((name||'파일')+' — '+(d.err||'데이터 없음'));return false;}
+  const np=d.nport;
+  const S=(r,out,inP)=>{const k=(inP*np+out)*2;return cplx(r.v[k],r.v[k+1],d.fmt);};
+  const mag=p=>Math.hypot(p[0],p[1]);
+  d.IL=[];d.RL=[];d.G=[];
+  if(np>=4){
+    d.recs.forEach(r=>{
+      const s31=S(r,2,0),s32=S(r,2,1),s41=S(r,3,0),s42=S(r,3,1);
+      const dd21=[0.5*(s31[0]-s32[0]-s41[0]+s42[0]),0.5*(s31[1]-s32[1]-s41[1]+s42[1])];
+      const s11=S(r,0,0),s12=S(r,0,1),s21=S(r,1,0),s22=S(r,1,1);
+      const dd11=[0.5*(s11[0]-s12[0]-s21[0]+s22[0]),0.5*(s11[1]-s12[1]-s21[1]+s22[1])];
+      d.IL.push([r.f,-20*Math.log10(Math.max(mag(dd21),1e-9))]);
+      d.RL.push([r.f,-20*Math.log10(Math.max(mag(dd11),1e-9))]);
+      d.G.push([r.f,dd11[0],dd11[1]]);
+    });
+  }else{
+    d.recs.forEach(r=>{
+      const s21=S(r,1,0),s11=S(r,0,0);
+      d.IL.push([r.f,-20*Math.log10(Math.max(mag(s21),1e-9))]);
+      d.RL.push([r.f,-20*Math.log10(Math.max(mag(s11),1e-9))]);
+      d.G.push([r.f,s11[0],s11[1]]);
+    });
+  }
+  d.fmin=d.recs[0].f;d.fmax=d.recs[d.recs.length-1].f;
+  if(!(d.fmax>d.fmin*1.01))d.fmax=d.fmin*1.01;
+  d.name=uniqueSPName(name||('file'+(S2PFILES.length+1)));
+  d.visible=true;d.id=++S2PID;
+  d.zref=(np>=4?2:1)*(d.ref>0?d.ref:50);
+  d.zlabel=(np>=4?'Sdd11':'S11');
+  S2PFILES.push(d);recolor();S2P=baseFile();
+  s2pRender();
+  return true;
+}
+function removeSParam(id){
+  S2PFILES=S2PFILES.filter(f=>f.id!==id);recolor();S2P=baseFile();
+  s2pRender();toast('파일을 목록에서 제거했습니다');
+}
+function toggleSParam(id){
+  const f=S2PFILES.find(x=>x.id===id);if(!f)return;
+  if(f.visible&&visFiles().length<=1){toast('최소 한 개는 표시해야 합니다');return;}
+  f.visible=!f.visible;s2pRender();
+}
+function readFiles(list){
+  const arr=Array.prototype.slice.call(list||[]).slice(0,S2PMAX);
+  if(!arr.length)return;
+  let i=0;
+  const step=()=>{
+    if(i>=arr.length){s2pRender();return;}
+    const f=arr[i++];
+    const r=new FileReader();
+    r.onload=()=>{try{addSParam(String(r.result),f.name);}catch(e){toast(f.name+' 파싱 실패');}step();};
+    r.onerror=()=>{toast(f.name+' 읽기 실패');step();};
+    try{r.readAsText(f);}catch(e){step();}
+  };
+  step();
+}
+function s2pChInfoHtml(){
+  const b=baseFile(),nyq=V('ch_nyq'),budget=N('ch_budget');
+  if(!b)return '<div class="ro"><span class="k">S-파라미터 파일을 먼저 불러오세요</span><span class="v">—</span></div>';
+  if(!(nyq>0))return '<div class="ro"><span class="k">채널 탭의 Nyquist 주파수를 입력하세요</span><span class="v">—</span></div>';
+  if(!(budget>0))return '<div class="ro"><span class="k">채널 탭의 IL 예산을 입력하세요</span><span class="v">—</span></div>';
+  const inRange=(nyq>=b.fmin&&nyq<=b.fmax);
+  const il=s2pInterp(b.IL,nyq), margin=budget-Math.abs(il);
+  const cls=margin>=3?'pass':(margin>=0?'warn':'fail');
+  const txt=margin>=3?'PASS':(margin>=0?'MARGINAL':'FAIL');
+  return '<div class="ro"><span class="k">채널 Nyquist 주파수</span><span class="v">'+F(nyq/1e9,2)+' GHz</span></div>'
+   +'<div class="ro"><span class="k">기준 파일 IL @ Nyquist</span><span class="v" style="color:#1A73E8">'+F(il,2)+' dB'+(inRange?'':' <span style="color:#D93025">(범위 밖)</span>')+'</span></div>'
+   +'<div class="ro"><span class="k">IL 예산 / 예상 여유</span><span class="v">'+F(budget,1)+' dB / '+F(margin,1)+' dB</span></div>'
+   +'<div class="ro"><span class="k">예상 판정</span><span class="v">'+pill(txt,cls)+'</span></div>';
+}
+function gammaToZ(a,b){
+  const den=(1-a)*(1-a)+b*b;
+  if(!(den>1e-12))return [1e9,0];
+  return [(1-a*a-b*b)/den,2*b/den];
+}
+function smithChart(el,o){
+  if(!el)return;
+  const W=320,H=320,cx=160,cy=158,R=126;
+  const px=g=>cx+R*g[0], py=g=>cy-R*g[1];
+  const id='sc'+(++CPID);
+  let s='<defs><clipPath id="'+id+'"><circle cx="'+cx+'" cy="'+cy+'" r="'+R+'"/></clipPath></defs>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" fill="#FFFFFF" stroke="#DADCE0" stroke-width="1"/>';
+  [0.2,0.5,1,2,5].forEach(r=>{const c=[r/(1+r),0],rad=1/(1+r);
+    s+='<circle cx="'+px(c).toFixed(1)+'" cy="'+cy+'" r="'+(R*rad).toFixed(1)+'" fill="none" stroke="#E9EBEF" stroke-width="0.8"/>';});
+  [0.2,0.5,1,2,5].forEach(x=>{[1,-1].forEach(sg=>{
+    const c=[1,sg/x],rad=1/Math.abs(x);let d='',pen=false;
+    for(let k=0;k<=180;k++){const t=2*PI*k/180;const gx=c[0]+rad*Math.cos(t),gy=c[1]+rad*Math.sin(t);
+      if(gx*gx+gy*gy<=1.0001){const X=px([gx,gy]),Y=py([gx,gy]);d+=(pen?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);pen=true;}else pen=false;}
+    if(d)s+='<path d="'+d+'" fill="none" stroke="#EEF0F3" stroke-width="0.8"/>';});});
+  s+='<line x1="'+(cx-R)+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+cy+'" stroke="#C9CDD3" stroke-width="1"/>';
+  s+='<text x="'+(cx-R+3)+'" y="'+(cy+13)+'" font-size="8" fill="#80868B">r=0</text>';
+  [0.2,0.5,1,2,5].forEach(r=>{const gx=(r-1)/(r+1);
+    s+='<text x="'+(cx+R*gx).toFixed(1)+'" y="'+(cy+13)+'" font-size="8" fill="#80868B" text-anchor="middle">'+r+'</text>';});
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="2" fill="#9AA0A6"/>';
+  s+='<g clip-path="url(#'+id+')">';
+  (o.series||[]).forEach(se=>{
+    if(!se.d||!se.d.length)return;
+    let d='';
+    for(let i=0;i<se.d.length;i++){const p=se.d[i];d+=(i?'L':'M')+px(p).toFixed(1)+' '+py(p).toFixed(1);}
+    s+='<path d="'+d+'" fill="none" stroke="'+se.color+'" stroke-width="'+(se.w||1.6)+'"'+(se.dash?' stroke-dasharray="'+se.dash+'"':'')+' stroke-linejoin="round" stroke-linecap="round"/>';
+  });
+  s+='</g>';
+  (o.marks||[]).forEach(m=>{
+    if(!m.g)return;
+    const x=px(m.g),y=py(m.g);
+    s+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(m.r||3)+'" fill="'+m.color+'" stroke="#FFFFFF" stroke-width="1.2"/>';
+    if(m.label){const anc=x>cx+50?'end':'start';
+      s+='<text x="'+(x+(anc==='end'?-7:7)).toFixed(1)+'" y="'+(y-6).toFixed(1)+'" font-size="8.5" fill="'+m.color+'" text-anchor="'+anc+'">'+m.label+'</text>';}
+  });
+  el.setAttribute('viewBox','0 0 '+W+' '+H);
+  el.innerHTML=s;
+}
+function smithRender(){
+  const el=$('smithChart'); if(!el)return;
+  const vis=visFiles(),base=baseFile(),fq=V('s2p_fq');
+  if(!vis.length||!base){smithChart(el,{series:[],marks:[]});setHTML('smithLegend','');setHTML('smith_rows','');return;}
+  const series=vis.map(f=>{
+    const st=Math.max(1,Math.ceil(f.G.length/600));
+    const d=[];
+    for(let i=0;i<f.G.length;i+=st)d.push([f.G[i][1],f.G[i][2]]);
+    const last=f.G[f.G.length-1];d.push([last[1],last[2]]);
+    return {d:d,color:f.color,w:(f===base?1.9:1.3),dash:(f===base?'':'4 3')};
+  });
+  const marks=vis.map(f=>{
+    const g=s2pInterpG(f.G,fq);
+    return {g:g,color:f.color,r:(f===base?4.2:2.6),label:(f===base?'z @ '+F(fq/1e9,2)+'GHz':'')};
+  });
+  smithChart(el,{series:series,marks:marks});
+  setHTML('smithLegend',vis.map(f=>'<span><i style="background:'+f.color+'"></i>'+esc(f.name)+' <span style="color:#5F6368">('+f.zlabel+')</span></span>').join(''));
+  const out=[];
+  vis.forEach(f=>{
+    const g=s2pInterpG(f.G,fq); if(!g)return;
+    const z=gammaToZ(g[0],g[1]);
+    const Z=[z[0]*f.zref,z[1]*f.zref];
+    const gm=Math.hypot(g[0],g[1]);
+    const vswr=gm>=0.9999?'∞':F((1+gm)/(1-gm),2);
+    out.push('<div class="ro" style="display:block;padding:9px 0">'
+      +'<div style="font-size:12.5px;font-weight:600"><span class="sfdot" style="display:inline-block;vertical-align:middle;background:'+f.color+'"></span> '+esc(f.name)+'</div>'
+      +'<div style="font:600 12.5px var(--mono);color:#174EA6;margin-top:4px">z = '+F(z[0],3)+' '+(z[1]<0?'−':'+')+' j'+F(Math.abs(z[1]),3)+'</div>'
+      +'<div style="font:600 12px var(--mono);margin-top:2px">Z = '+F(Z[0],1)+' '+(Z[1]<0?'−':'+')+' j'+F(Math.abs(Z[1]),1)+' Ω <span style="color:#5F6368">('+F(f.zref,0)+'Ω 기준)</span></div>'
+      +'<div style="font-size:11.5px;color:#5F6368;margin-top:2px">|Γ| '+F(gm,3)+' · RL '+F(-20*Math.log10(Math.max(gm,1e-9)),1)+' dB · VSWR '+vswr+'</div></div>');
+  });
+  setHTML('smith_rows',out.join(''));
+}
+function s2pRender(){
+  const list=$('s2pList');
+  if(list){
+    list.innerHTML=S2PFILES.length?S2PFILES.map((f,i)=>'<div class="sfrow'+(f.visible?'':' off')+'">'
+      +'<span class="sfdot" style="background:'+f.color+'"></span>'
+      +'<span class="sfname">'+esc(f.name)+(i===0?' <span style="color:#1A73E8;font-size:10px;font-family:inherit">기준</span>':'')+'</span>'
+      +'<span class="sfmeta">'+f.nport+'p·'+f.recs.length+'pt</span>'
+      +'<button class="sfbtn'+(f.visible?' on':'')+'" data-sfvis="'+f.id+'">'+(f.visible?'표시':'숨김')+'</button>'
+      +'<button class="sfbtn del" data-sfdel="'+f.id+'">✕</button></div>').join('')
+      :'<div style="font-size:12px;color:#5F6368;padding:4px 2px">불러온 파일이 없습니다. 위에서 선택하거나 샘플을 추가하세요.</div>';
+  }
+  setHTML('s2pCount',S2PFILES.length?('· '+S2PFILES.length+'/'+S2PMAX):'');
+  const chInfo=$('s2pChInfo'); if(chInfo)chInfo.innerHTML=s2pChInfoHtml();
+  const el=$('s2pChart');
+  const base=baseFile(),fq=V('s2p_fq');
+  if(!base){
+    if(el)chart(el,{xlog:true,ylog:false,xmin:1e8,xmax:1e10,ymin:0,ymax:60});
+    kpis($('s2p_kpis'),[{k:'파일을 불러오세요',v:'—'}]);
+    setHTML('s2pCmp','');setHTML('s2pLegend','');setHTML('s2p_rows','');
+    if($('s2p_name'))$('s2p_name').value='—';
+    if($('s2p_fmt'))$('s2p_fmt').innerHTML='<option>자동</option>';
+    smithRender();return;
+  }
+  if($('s2p_name'))$('s2p_name').value=base.name;
+  if($('s2p_fmt'))$('s2p_fmt').innerHTML='<option>'+base.nport+'-port · '+base.fmt+' · '+E(base.unit)+'Hz</option>';
+  const vis=visFiles();
+  let fmin=Infinity,fmax=-Infinity,ilmax=0;
+  vis.forEach(f=>{if(f.fmin<fmin)fmin=f.fmin;if(f.fmax>fmax)fmax=f.fmax;const m=arrMax(f.IL,1);if(m>ilmax)ilmax=m;});
+  if(!isFinite(fmin)){fmin=base.fmin;fmax=base.fmax;}
+  const ilAt=s2pInterp(base.IL,fq),rlAt=s2pInterp(base.RL,fq);
+  kpis($('s2p_kpis'),[
+    {k:'IL @ '+F(fq/1e9,2)+'GHz',v:F(ilAt,2),u:'dB',hl:true},
+    {k:'RL @ '+F(fq/1e9,2)+'GHz',v:F(rlAt,1),u:'dB'},
+    {k:'비교 파일',v:vis.length+'/'+S2PFILES.length,u:'개'},
+    {k:'기준 포인트',v:base.recs.length+'',u:'pt'}]);
+  const ymax=Math.max(20,Math.ceil(ilmax*1.25/5)*5);
+  const ser=[];
+  vis.forEach(f=>{
+    ser.push({d:thin(f.IL,1200),color:f.color,w:(f===base?2.1:1.7)});
+    ser.push({d:thin(f.RL,1200).map(function(p){return [p[0],Math.min(p[1],ymax)];}),color:f.color,w:1.1,dash:'4 3'});
+  });
+  const dots=vis.map(f=>({x:fq,y:s2pInterp(f.IL,fq)}));
+  if(el)chart(el,{W:360,H:220,xlog:true,ylog:false,xmin:Math.max(1e6,fmin),xmax:fmax,
+    ymin:0,ymax:ymax,xlab:'주파수 (Hz)',ylab:'dB (IL / RL)',
+    series:ser,marks:[{x:fq,label:E(fq)+'Hz'}],dots:dots});
+  setHTML('s2pLegend',vis.map(f=>'<span><i style="background:'+f.color+'"></i>'+esc(f.name)+'</span>').join('')
+    +'<span style="color:#5F6368">실선 = IL · 점선 = RL</span>');
+  const hdr='<div class="cmph"><div>파일 (기준 대비 Δ)</div><div>IL</div><div>ΔIL</div><div>RL</div><div>ΔRL</div></div>';
+  const body=vis.map(f=>{
+    const il=s2pInterp(f.IL,fq),rl=s2pInterp(f.RL,fq),isB=(f===base);
+    const dIL=il-ilAt,dRL=rl-rlAt;
+    return '<div class="cmprow'+(isB?' base':'')+'"><div title="'+esc(f.name)+'">'+esc(f.name)+'</div>'
+      +'<div>'+F(il,2)+'</div><div>'+(isB?'—':(dIL>=0?'+':'')+F(dIL,2))+'</div>'
+      +'<div>'+F(rl,1)+'</div><div>'+(isB?'—':(dRL>=0?'+':'')+F(dRL,2))+'</div></div>';
+  }).join('');
+  setHTML('s2pCmp',vis.length?'<div class="cmp">'+hdr+body+'</div><p class="note" style="margin-top:8px">Δ는 <b>기준(첫 파일)</b> 대비입니다. ΔIL이 +면 그만큼 손실이 크고, ΔRL이 +면 반사가 작습니다. 단위 dB.</p>':'');
+  rows($('s2p_rows'),[
+    {k:'기준 파일 주파수 범위',v:E(base.fmin)+' ~ '+E(base.fmax)+' Hz'},
+    {k:'기준 포트 / 포맷',v:base.nport+'-port · '+base.fmt+' · R='+F(base.ref,0)+'Ω'},
+    {k:(base.nport>=4?'산출량 (mixed-mode)':'산출량'),v:(base.nport>=4?'Sdd21 (IL) · Sdd11 (RL) · 100Ω':'S21 (IL) · S11 (RL) · 50Ω')},
+    {k:'기준 최대 IL',v:F(arrMax(base.IL,1),1)+' dB'}]);
+  RES.s2p={il:ilAt,rl:rlAt,fq:fq,np:base.nport,pts:base.recs.length,name:base.name,files:S2PFILES.length,
+    list:vis.map(f=>[f.name,s2pInterp(f.IL,fq),s2pInterp(f.RL,fq)])};
+  smithRender();
+}
+function sampleText(nport,scale){
+  const sc=scale||1;
+  const lines=[];
+  lines.push('! SI/PI Pocket Calc — synthetic sample ('+nport+'-port)');
+  lines.push('! generated for UI test, not a measured device');
+  lines.push('[Version] 2.0');
+  lines.push('[Number of Ports] '+nport);
+  lines.push('[Two-Port Data Format] MA');
+  lines.push('# GHz S MA R 50');
+  const NPT=51;
+  for(let k=0;k<NPT;k++){
+    const f=0.05*Math.pow(400,k/(NPT-1)); // 0.05 ~ 20 GHz
+    const il=(0.35*Math.sqrt(f)+0.12*f)*sc; // dB
+    const T=Math.pow(10,-il/20);
+    const th=-360*f*0.0062*8;
+    if(nport===2){
+      const s11=0.12,a11=45+15*Math.sin(f);
+      lines.push([f.toFixed(6),s11.toFixed(4),a11.toFixed(1),T.toFixed(5),(th%360).toFixed(1),T.toFixed(5),(th%360).toFixed(1),s11.toFixed(4),a11.toFixed(1)].join(' '));
+    }else{
+      const s11=0.10,a11=40,c=0.02;
+      const m=[[[s11,a11],[c,90],[c,90],[c,45]],[[c,-90],[s11,a11],[c,-90],[c,90]],[[T,(th%360)],[c,90],[s11,a11],[c,-90]],[[c,-90],[T,(th%360)],[c,-90],[s11,a11]]];
+      const out=[f.toFixed(6)];
+      for(let j=0;j<4;j++)for(let i=0;i<4;i++){out.push(m[i][j][0].toFixed(5));out.push(m[i][j][1].toFixed(1));}
+      lines.push(out.join(' '));
+    }
+  }
+  return lines.join('\n');
+}
+/* ===================== 14. dB · VSWR ===================== */
+function activeId(){return (document.activeElement&&document.activeElement.id)||'';}
+function dbRun(){
+  const kind=segVal('db_kind'), k=kind==='pwr'?10:20;
+  let d;
+  if(activeId()==='db_ratio'){const r=N('db_ratio');d=(r>0)?k*Math.log10(r):NaN;if(isFinite(d))$('db_in').value=F(d,3);}
+  else{d=N('db_in');$('db_ratio').value=F(Math.pow(10,d/k),5);}
+  const rp=Math.pow(10,d/10), rv=Math.pow(10,d/20);
+  kpis($('db_kpis'),[
+    {k:'dB → 배율 ('+(kind==='pwr'?'전력':'전압')+')',v:F(kind==='pwr'?rp:rv,4),u:'×',hl:true},
+    {k:'전력 배율',v:F(rp,4),u:'×'},
+    {k:'전압·전류 배율',v:F(rv,4),u:'×'},
+    {k:'% 로 보면',v:F(rp*100,2),u:'%'}]);
+  RES.db={d:d,rp:rp,rv:rv,kind:kind};
+}
+function rlRun(){
+  const src=activeId();
+  let g;
+  if(src==='gm_in'){g=Math.min(Math.abs(N('gm_in')),0.9999);}
+  else if(src==='vs_in'){const v=N('vs_in');g=Math.min(Math.abs((v-1)/(v+1)),0.9999);}
+  else {const rl=N('rl_in');g=Math.pow(10,-Math.abs(rl)/20);}
+  const rlD=-20*Math.log10(Math.max(g,1e-9));
+  const vs=(1+g)/(1-g);
+  if(src!=='rl_in')$('rl_in').value=F(rlD,2);
+  if(src!=='gm_in')$('gm_in').value=F(g,4);
+  if(src!=='vs_in')$('vs_in').value=F(vs,4);
+  kpis($('rl_kpis'),[
+    {k:'|Γ|',v:F(g,4),hl:true},
+    {k:'VSWR',v:F(vs,3)},
+    {k:'반사 전력',v:F(g*g*100,2),u:'%'},
+    {k:'부정합 손실',v:F(-10*Math.log10(Math.max(1-g*g,1e-12)),2),u:'dB'}]);
+  rows($('rl_rows'),[
+    {k:'Return Loss',v:F(rlD,2)+' dB'},
+    {k:'투과 전력',v:F((1-g*g)*100,2)+' %'},
+    {k:'|Γ| 로 본 반사 진폭',v:F(g*100,2)+' % of 입사 전압'},
+    {k:'RL 10 dB 기준',v:'|Γ|=0.316 · VSWR 1.925'}]);
+  RES.rl={rl:rlD,g:g,vswr:vs};
+}
+function ilRun(){
+  let il;
+  if(activeId()==='tp_in'){const t=N('tp_in')/100;il=(t>0)?-10*Math.log10(t):NaN;if(isFinite(il))$('il_in').value=F(il,3);}
+  else{il=N('il_in');$('tp_in').value=F(Math.pow(10,-Math.abs(il)/10)*100,3);}
+  const T=Math.pow(10,-Math.abs(il)/10);
+  kpis($('il_kpis'),[
+    {k:'|S21| (전압비)',v:F(Math.pow(10,-Math.abs(il)/20),4),u:'×',hl:true},
+    {k:'투과 전력',v:F(T*100,3),u:'%'},
+    {k:'손실 전력',v:F((1-T)*100,3),u:'%'},
+    {k:'삽입손실',v:F(Math.abs(il),2),u:'dB'}]);
+  RES.il={il:Math.abs(il),T:T};
+}
+
+/* ===================== 15. 전류 · IR Drop ===================== */
+function curRun(){
+  const layer=segVal('cur_layer'), k=(layer==='int')?0.024:0.048;
+  const W=V('cur_w'), T=V('cur_t'), dT=N('cur_dt'), inv=V('cur_inv');
+  const el=$('cur_kpis'); if(!el)return;
+  if(!(W>0&&T>0&&dT>0)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('cur_rows'),[]);return;}
+  const Wmil=W/2.54e-5, Tmil=T/2.54e-5;
+  const A=Wmil*Tmil;
+  const I=k*Math.pow(dT,0.44)*Math.pow(A,0.725);
+  const Amm=A*0.00064516;
+  const RmOhmMm=(RHO/(W*T)); // Ω/m == mΩ/mm
+  let wNeed=NaN;
+  if(inv>0){const Aneed=Math.pow(inv/(k*Math.pow(dT,0.44)),1/0.725);wNeed=Aneed/Tmil*2.54e-5;}
+  kpis(el,[
+    {k:'최대 전류',v:F(I,2),u:'A',hl:true},
+    {k:'단면적',v:F(A,1),u:'mil²'},
+    {k:'필요 폭 ('+F(inv,1)+'A)',v:isFinite(wNeed)?F(wNeed*1e3,3):'—',u:'mm'},
+    {k:'R_dc',v:F(RmOhmMm,3),u:'mΩ/mm'}]);
+  rows($('cur_rows'),[
+    {k:'단면적 (mm²)',v:F(Amm,5)+' mm²'},
+    {k:'동박 두께',v:F(Tmil,2)+' mil ('+F(T*1e6,1)+' µm)'},
+    {k:'필요 폭 (mil)',v:isFinite(wNeed)?F(wNeed/2.54e-5,1)+' mil':'—'},
+    {k:'전류밀도 @ 최대',v:F(I/Amm,1)+' A/mm²'},
+    {k:'IPC-2221 식',v:'I = '+k+'·ΔT^0.44·A^0.725 (A: mil²)'}]);
+  RES.cur={I:I,A:A,mm2:Amm,Rcm:RmOhmMm,wNeed:wNeed,layer:layer};
+}
+function irRun(){
+  const Vdd=N('ir_v'), I=N('ir_i'), L=V('ir_l'), W=V('ir_w'), T=V('ir_t'), Tc=N('ir_temp'), lim=N('ir_lim'), tc=segVal('ir_tc');
+  const el=$('ir_kpis'); if(!el)return;
+  if(!(I>0&&L>0&&W>0&&T>0)){kpis(el,[{k:'입력 확인',v:'—'}]);rows($('ir_rows'),[]);return;}
+  const Tuse=tc==='1'?Tc:20;
+  const rho=RHO*(1+0.00393*(Tuse-20));
+  const R=rho*L/(W*T); // Ω
+  const dV=I*R;
+  const pct=Vdd>0?dV/Vdd*100:NaN;
+  const Vload=Vdd-dV;
+  const P=I*I*R;
+  const ok=isFinite(pct)&&pct<=lim;
+  kpis(el,[
+    {k:'R_dc',v:F(R*1e3,2),u:'mΩ',hl:true},
+    {k:'전압 강하 ΔV',v:F(dV*1e3,2),u:'mV'},
+    {k:'강하율',v:F(pct,2),u:'%'+(ok?'':' ⚠')},
+    {k:'발열 I²R',v:F(P*1e3,1),u:'mW'}]);
+  setHTML('ir_rows','<div class="ro"><span class="k">부하단 전압 V_load</span><span class="v">'+F(Vload,4)+' V</span></div>'
+   +'<div class="ro"><span class="k">허용 드롭 ('+F(lim,1)+'%) 기준</span><span class="v">'+pill(ok?'PASS':'FAIL',ok?'pass':'fail')+' '+F(dV*1e3,1)+' mV / 한도 '+F(Vdd*lim/100*1e3,1)+' mV</span></div>'
+   +'<div class="ro"><span class="k">사용 저항률 (T='+F(Tuse,0)+'°C)</span><span class="v">'+rho.toExponential(3)+' Ω·m</span></div>'
+   +'<div class="ro"><span class="k">단위 길이 저항</span><span class="v">'+F(R/L,3)+' mΩ/mm  ·  '+F(R/L*25.4,1)+' mΩ/in</span></div>'
+   +'<div class="ro"><span class="k">추가 필요 폭 (같은 전류·드롭)</span><span class="v">'+(ok?'—':F((R/(Vdd*lim/100/I)-1)*W*1e6,0)+' µm 추가')+'</span></div>');
+  RES.ir={R:R,dV:dV,pct:pct,Vload:Vload,P:P,ok:ok,lim:lim,I:I,Vdd:Vdd,T:Tuse};
+}
+
+/* ===================== 16. 수식 도감 ===================== */
+const BOOK=[
+{lvl:'기초',t:'특성 임피던스 Z₀',eq:'Z₀ = √(L ÷ C)',
+ vars:'L = 선로 1m가 가지는 인덕턴스, C = 선로 1m가 가지는 커패시턴스. 둘 다 ‘1미터당’ 값입니다.',
+ intuit:'신호가 지나가는 길을 물길이라고 생각해 보세요. 길이 좁으면(인덕턴스 큼) 물이 밀리며 압력이 오르고, 길이 넓고 물을 담을 곳이 많으면(커패시턴스 큼) 압력이 낮아집니다. Z₀는 다름 아닌 ‘이 길이 받아주는 압력의 기준값’입니다. 보내는 쪽과 받는 쪽의 이 기준값이 같으면 물이 거슬림 없이 넘어갑니다.',
+ board:'선을 가늘게 하면 L↑ → Z₀↑, 대신 저항이 커져 손실↑. 유전체를 얇게 하거나 선을 넓히면 C↑ → Z₀↓, 대신 지연이 늘어납니다. 50Ω은 발명된 숫자가 아니라 ‘손실과 다루기 쉬움의 타협점’입니다.'},
+{lvl:'기초',t:'전파 지연 tpd',eq:'tpd = 3.34 × √εeff  (ps/mm)',
+ vars:'εeff = 신호가 실제로 느끼는 유전율. 3.34 ps/mm는 진공에서 빛이 1mm 가는 시간입니다.',
+ intuit:'빛은 진공에서 가장 빠릅니다. 유리섬유와 수지로 된 보드 속에는 전기장을 붙잡는 분자가 많아 빛이 느려집니다. √εeff가 바로 ‘입자가 얼마나 붙잡는가’를 나타내는 숫자입니다. εeff가 4라면 정확히 절반 속도, 1mm에 6.7ps.',
+ board:'같은 길이라도 고Dk 재료는 더 늦게 도착해 타이밍 마진이 줄고, 저Dk 재료는 빨라집니다. 반대로 파장은 √εeff에 반비례해 짧아지므로, 고Dk는 λ/4 공진 주파수를 낮춰 더 위험해집니다.'},
+{lvl:'기초',t:'반사계수 Γ',eq:'Γ = (Z_부하 − Z₀) ÷ (Z_부하 + Z₀)',
+ vars:'Z_부하 = 선로 끝에 연결된 것의 임피던스, Z₀ = 선로 임피던스.',
+ intuit:'물결이 얕은 곳에서 깊은 곳으로 넘어갈 때, 일부는 통과하고 일부는 되돌아옵니다. 두 곳의 ‘성질 차이’가 없으면 반사가 0, 크게 다르면 전부 되돌아옵니다. 같은 50Ω이면 아무 일도 안 일어납니다.',
+ board:'끝이 오픈(저항 없음)이면 +1 = 전부 반사, 쇼트면 −1 = 반전해서 전부 반사. 종단 저항이 Z₀와 어긋나면 그 차이만큼 반사가 생겨 아이가 닫힙니다.'},
+{lvl:'기초',t:'VSWR',eq:'VSWR = (1 + |Γ|) ÷ (1 − |Γ|)',
+ vars:'|Γ| = 반사계수의 크기(0~1).',
+ intuit:'반사파와 진행파가 겹치면 선로 위에 ‘서 있는 물결’이 생깁니다. VSWR는 그 물결의 가장 높은 곳과 낮은 곳의 비율입니다. 1이면 파동이 전혀 안 서고, 2면 높낮이 차가 2배입니다.',
+ board:'커넥터·케이블 점검에 주로 씁니다. VSWR 1.5 ≈ RL 14dB, 2.0 ≈ RL 9.5dB. 고속 링크에서 RL이 10dB 아래로 떨어지면 반사가 아이를 깎아먹습니다.'},
+{lvl:'기초',t:'dB 변환',eq:'전력: dB = 10·log₁₀(비율)  /  전압: dB = 20·log₁₀(비율)',
+ vars:'비율 = 출력 ÷ 입력. 전압은 제곱하면 전력이 되므로 2배(20)를 씁니다.',
+ intuit:'사람이 소리 크기를 ‘2배’보다 ‘몇 자릿수’로 느끼듯, 신호도 로그로 말합니다. 3dB≈2배, 10dB=10배, 20dB=100배. 곱셈이 덧셈으로 바뀌어 머리로 계산하기 쉬워집니다.',
+ board:'−6dB = 전압 절반, −20dB = 1/10. IL 20dB면 수신단에는 송신 전압의 1/10만 도착합니다.'},
+{lvl:'기초',t:'상승시간 ↔ 대역폭',eq:'BW ≈ 0.35 ÷ tr  ·  무릎주파수 ≈ 0.5 ÷ tr',
+ vars:'tr = 상승시간(10–90%), BW = 대역폭(Hz).',
+ intuit:'디지털 신호는 네모가 아니라 여러 주파수의 사인파를 합친 것입니다. 모서리가 날카로울수록(짧은 tr) 더 높은 주파수까지 필요합니다. 물감을 빨리 섞으려면 더 세게 흔들어야 하는 것과 같습니다.',
+ board:'tr을 절반으로 줄이면 대역폭·손실이 2배. 10ps 모서리는 35GHz까지 다뤄야 하므로, 고속일수록 재료·거칠기·비아가 전부 문제가 됩니다.'},
+{lvl:'중급',t:'표피깊이 δ (Skin Depth)',eq:'δ = √(ρ ÷ (π·f·μ))',
+ vars:'ρ = 도체 저항률(구리 1.72e-8 Ω·m), f = 주파수, μ = 투자율.',
+ intuit:'고주파 전류는 도체 속까지 고르게 흐르지 못하고 표면에만 몰려 흐릅니다. 주파수가 4배가 되면 깊이는 절반 → 전류가 지나는 단면적도 절반 → 저항 2배. 표면만 ‘바쁘게’ 일하는 셈입니다.',
+ board:'1GHz 구리 2.1µm, 10GHz 0.66µm. 12µm 동박이라도 10GHz에선 표면 0.7µm만 일합니다. 그래서 표면 거칠기가 손실을 키웁니다.'},
+{lvl:'중급',t:'λ/4 Stub 공진',eq:'f_res = c ÷ (4·L·√εr)',
+ vars:'L = 남은 stub 길이, c = 빛의 속도, εr = 유전율.',
+ intuit:'비아 아래 남은 꼬리는 한쪽이 막히고 한쪽이 열린 관입니다. 관 길이가 파장의 1/4이 되면 그 주파수의 신호가 관에서 공명하며 되돌아 나옵니다. 병을 불면 특정 음에서 크게 울리는 것과 같습니다.',
+ board:'16GHz(εr 4에서 λ/4≈2mm)에서 공명하려면 stub이 2mm. 목표 주파수의 λ/4보다 짧게 유지하고, 넘으면 back-drill 또는 buried via로 제거합니다.'},
+{lvl:'중급',t:'마이크로스트립 Z₀ (Hammerstad–Jensen)',eq:'Z₀ ≈ f(W/H, εr, T/H)  — 닫힌 형태 근사식',
+ vars:'W = 선폭, H = 유전체 두께, T = 동박 두께. 복잡한 적분 대신 비율만으로 계산합니다.',
+ intuit:'선폭이 두꺼운 유전체 위에서 ‘얼마나 넓어야 압력이 50Ω이 되는가’를 근사로 답해 줍니다. W/H가 커지면 길이 넓어져 Z₀가 내려갑니다.',
+ board:'W를 10% 키우면 Z₀는 대략 2~4% 감소. 에칭으로 폭이 줄면 Z₀가 올라가 반사가 생깁니다. 스택업 여유를 ±10% 정도 두는 이유입니다.'},
+{lvl:'중급',t:'커패시터 자기공진 f₀',eq:'f₀ = 1 ÷ (2π·√(L·C))',
+ vars:'L = ESL(다리·실장 인덕턴스), C = 커패시턴스.',
+ intuit:'커패시터는 콘덴서만 있는 부품이 아닙니다. 다리(ESL)가 달린 작은 코일입니다. 낮은 주파수에선 콘덴서처럼 전류를 저장하다가, 공진 위에선 인덕터로 변신해 전류를 막아 버립니다.',
+ board:'100nF + 0.5nH면 22.5MHz 위에서 인덕터가 됩니다. 그래서 큰 커패시터 옆에 작은 커패시터를 병렬로 두어 높은 주파수를 메우는 것입니다.'},
+{lvl:'중급',t:'PDN 목표 임피던스',eq:'Z_target = (Vdd × 리플%) ÷ ΔI',
+ vars:'Vdd = 전원 전압, 리플% = 허용 전압 변동, ΔI = 부하 전류 스텝.',
+ intuit:'전원은 저수지, 부하는 수도꼭지입니다. 갑자기 물을 많이 틀 때 관로가 좁으면(임피던스 큼) 수위가 출렁입니다. Z_target은 ‘수위가 허용오차 안에 있도록 허용되는 관로 저항’입니다.',
+ board:'1V·5%·10A → 5mΩ. 전 주파수에서 |Z|를 이 선 아래로 유지해야 하며, 커패시터 수량은 이 선과의 교차점을 보고 정합니다.'},
+{lvl:'중급',t:'Via 인덕턴스·커패시턴스',eq:'L ≈ 5.08·h·[ln(4h/d)+1] (nH)  ·  C ≈ 1.41·εr·T·D1/(D2−D1) (pF)',
+ vars:'h, T = 기판 두께(inch), d = 드릴, D1 = 패드, D2 = 안티패드.',
+ intuit:'비아는 짧은 금속 원통 = 작은 코일입니다. 반면 패드와 안티패드 사이는 판 두 장 = 작은 콘덴서입니다. 이 둘이 만드는 임피던스가 선로의 50Ω과 다르면 그 자리에서 반사가 생깁니다.',
+ board:'비아가 길수록 L↑ → 임피던스↑ → 반사와 공진이 심해집니다. 안티패드를 키우면 C↓, 임피던스↑. 고속은 via를 짧게, 안티패드는 적정선으로.'},
+{lvl:'중급',t:'IPC-2221 전류 용량',eq:'I = k · ΔT^0.44 · A^0.725',
+ vars:'A = 단면적(mil²), ΔT = 허용 온도상승, k = 0.048(외층) / 0.024(내층).',
+ intuit:'도체가 뜨거워지는 것은 만든 열과 빠지는 열의 균형입니다. 선이 두껍고 넓으면 열이 덜 나고 잘 빠져 더 많이 흘릴 수 있습니다. 내층은 열이 갈 곳이 없어 같은 단면적이라도 절반 수준입니다.',
+ board:'100mil·1oz·10°C 외층이면 약 4.7A. 실제 설계에서는 계산값의 50% 정도만 쓰는 것이 안전합니다.'},
+{lvl:'고급',t:'근단 크로스토크 Kb',eq:'Kb = ¼ · (Cm/C + Lm/L)',
+ vars:'Cm/C = 이웃 선과의 커패시턴스 비율, Lm/L = 인덕턴스 결합 비율.',
+ intuit:'전기장(콘덴서)과 자기장(코일) 두 경로로 옆 선에 신호가 새어 들어갑니다. 가까운 쪽(근단)에선 두 신호가 더해져 커지고, 먼 쪽(원단)에선 서로 빼져 대부분 상쇄됩니다.',
+ board:'간격을 2배로 두면 결합은 지수적으로 급감합니다. ‘3W 규칙’은 간격을 선폭의 3배로 두는 실무 타협이며, 스트립라인은 매질이 균일해 원단 크로스토크가 이론적으로 0입니다.'},
+{lvl:'고급',t:'도체손실 αc (Wheeler 증분 인덕턴스)',eq:'αc ≈ Rs · Ki · Kr ÷ (Z₀·W)',
+ vars:'Rs = 표면저항, Ki = 전류분포 계수, Kr = 거칠기 보정(최대 2배까지).',
+ intuit:'전류가 표면을 타고 흐르며 마찰열을 냅니다. 표면이 거칠면 전류가 언덕을 넘듯 돌아가 실제 이동 거리가 길어져 손실이 커집니다.',
+ board:'선을 넓히면 αc가 줄고 √f로 증가합니다. 거친 동박(ED)을 HVLP로 바꾸면 10GHz 이상에서 손실이 20~30% 줄어듭니다.'},
+{lvl:'고급',t:'유전손실 αd',eq:'αd ∝ f · √εeff · tanδ',
+ vars:'tanδ = 유전체가 전기장을 따라 흔들리며 열로 잃는 비율(손실 탄젠트).',
+ intuit:'유전체 분자가 전기장을 따라 미세하게 늘었다 줄었다 합니다. 이 ‘흔들림의 마찰’이 열이 됩니다. FR4는 이 마찰이 커서 고주파에서 숭숭 새나갑니다.',
+ board:'FR4(tanδ≈0.02)는 16GHz에서 수 dB/inch(≈0.1–0.3 dB/mm). 저손실 재료(0.002~0.004)로 바꾸면 유전손실만 5~10배 줄어듭니다.'},
+{lvl:'고급',t:'DC IR Drop',eq:'ΔV = I · R,  R = ρ·L ÷ (W·t)',
+ vars:'I = 전류, ρ = 구리 저항률, L = 길이, W = 폭, t = 동박 두께.',
+ intuit:'물을 보낼 때 호스가 가늘고 길면 끝에서 수압이 떨어집니다. 전기도 같은 길을 지나면 끝에서 전압이 떨어집니다. 저전압·대전류 코어 전원에서 이 손실이 치명적입니다.',
+ board:'2mm·1oz·50mm에 5A → 약 61mV. 1V 코어면 6% 손실입니다. 폭 넓히기, 레이어 병렬, remote sense 위치 조정으로 해결합니다.'},
+{lvl:'고급',t:'동시 스위칭 노이즈 (SSN)',eq:'V_ssn = L_eff × ΔI ÷ tr',
+ vars:'L_eff = 전원→부하 왕복 전류 경로의 합산 인덕턴스(비아·핀·볼·평면), ΔI = 한꺼번에 바뀌는 전류, tr = 전류 상승시간.',
+ intuit:'수도관(전원)에서 수도를 갑자기 여러 개 동시에 틀면 관로가 버티지 못해 수압이 뚝 떨어집니다. 관로의 ‘관성’(인덕턴스)이 클수록, 빨리 틀수록(tr 짧을수록) 더 크게 출렁입니다. 이것이 코어 전원이 순간적으로 흔드는 전원 드룹과 그라운드 바운스입니다.',
+ board:'L_eff 1nH에 ΔI 2A·tr 0.5ns면 4mV. 1V 코어에서 0.4%로 아직 여유가 있지만, ΔI를 16A로 키우면 32mV(3.2%)로 예산 5%에 육박합니다. 해결은 L_eff 축소(비아·평면 병렬), 디캡 근접 배치, 상승시간 완화 순서입니다.'},
+{lvl:'중급',t:'디캡 유효 배치 반경',eq:'R_max = λ/10 = c ÷ (10·f_max·√εr)',
+ vars:'f_max = 다커플링해야 하는 최고 주파수, εr = 평면 사이 유전체, λ = 그 재료 안에서의 파장.',
+ intuit:'평면 두 장은 아주 넓은 판자 두 장 사이를 전파가 달리는 전송선입니다. 디캡이 멀면 전류가 왕복하는 사이에 위상이 돌아가 서로 상쇄해 버립니다. 파장의 1/10 안에 두면 위상 오차가 36° 이내로 작아 ‘같은 순간에’ 도와준다고 보는 타협심입니다.',
+ board:'500MHz·FR4(εr 4.2)면 λ 293mm, λ/10 ≈ 29mm, λ/20 ≈ 15mm. 고주파일수록 반경이 급격히 줄므로, 1GHz 이상은 디캡을 칩 바로 옆·패키지 안쪽(on-die/on-package)에 두어야 합니다.'}
+];
+let bookOffset=0;
+function lvlClass(l){return l==='기초'?'b':(l==='중급'?'m':'a');}
+function fcardHTML(it,idx){
+  return '<div class="fcard"><h3>'+it.t+' <span class="lvl '+lvlClass(it.lvl)+'">'+it.lvl+'</span></h3>'
+   +'<p class="fsub">#'+(idx+1)+' · SI/PI 핵심 수식</p>'
+   +'<div class="feq">'+it.eq+'</div>'
+   +'<div class="ffig">'+figSvg(FIG_MAP[it.t])+'</div>'
+   +'<div class="fsec">① 기호 뜻</div><div class="fbody">'+it.vars+'</div>'
+   +'<div class="fsec">② 물리적 이해</div><div class="fbody">'+it.intuit+'</div>'
+   +'<div class="fsec">③ 보드에서 생기는 일</div><div class="fbody">'+it.board+'</div></div>';
+}
+function bookRender(){
+  const f=segVal('bookFilter')||'all';
+  const list=[];
+  BOOK.forEach((it,i)=>{if(f==='all'||it.lvl===f)list.push(fcardHTML(it,i));});
+  setHTML('bookList',list.join(''));
+  setHTML('bookCount','· '+((f==='all')?BOOK.length:list.length)+'개');
+  bookToday();
+}
+function bookToday(){
+  const d=new Date();
+  const doy=Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(d.getFullYear(),0,1))/86400000);
+  const i=(doy+bookOffset)%BOOK.length;
+  const it=BOOK[i];
+  const nx=BOOK[(i+1)%BOOK.length];
+  setHTML('todayBox',fcardHTML(it,i)+'<div class="note">내일의 수식: <b>'+nx.t+'</b> ('+nx.lvl+') — 하루에 하나씩 기초→중급→고급 순서로 이어집니다.</div>');
+}
+
+/* ===================== 17. 모델 · 정확도 ===================== */
+function refRender(){
+  const items=[
+    ['마이크로스트립 Z₀ / εeff','Hammerstad–Jensen (1980)','W/H 0.1–10에서 오차 &lt;0.2%. 동박 두께 보정 포함. 두꺼운 동박(T/H&gt;0.25)에서는 오차가 커집니다.'],
+    ['스트립라인 Z₀','IPC-2141 / Cohn 선택','IPC-2141은 동박 두께를 반영(W/b 0.1–3, ±5%). T/b가 크거나 W/b가 0.5를 넘으면 Cohn(T≈0)과 최대 ~15% 차이가 납니다 — 임피던스 탭에서 모델을 골라 비교하고 solver로 확인하세요.'],
+    ['결합선 Zdiff','IPC-2141 / AN-905 결합계수','k=0.48e^(−0.96·S/H)(MS), 0.37e^(−2.9·S/b)(SL). S/H 0.2–3에서 실측과 ±5~10%.'],
+    ['도체손실 αc','Wheeler 증분 인덕턴스 + Hammerstad 거칠기','표피깊이×3보다 두꺼운 동박 전제. 비아·에칭 테이퍼·도금은 미반영.'],
+    ['유전손실 αd','Hammerstad filling-factor','tanδ의 주파수 의존성(Djordjevic)은 반영하지 않은 단일 tanδ.'],
+    ['크로스토크','Johnson–Graham / AN-905','균일 결합선·양단 정합 가정. ±3~6dB 오차, 3W/5W는 스크리닝 지표.'],
+    ['PDN |Z|','단일 커패시터 RLC 병렬 합성','평면 공진·스프레딩 인덕턴스·VRM 특성은 이상적 가정. 실제는 2.5D/3D 추출 권장.'],
+    ['Via L/C','Johnson–Graham 근사','저주파 정전용량·인덕턴스 근사로 수 GHz 이상에서 ±20% 가능.'],
+    ['전류 용량','IPC-2221 (IPC-2152는 표 참조)','IPC-2152는 동박 두께·기판·주변 동박을 반영해 내층에서 통상 20~40% 더 허용합니다. 최종은 IPC-2152 노모그래프/필드 시뮬로 확인하세요.'],
+    ['Touchstone','정규 스펙 기반 파서','[Number of Ports]·# 포맷(MA/DB/RI)·단위(GHz/MHz) 지원. 4-port는 컬럼 우선 순서와 Sdd11/Sdd21 정의로 혼합모드 산출.']
+  ];
+  setHTML('refBody',items.map(it=>'<div class="ro" style="display:block;padding:9px 0"><div style="font-size:13px;font-weight:600">'+it[0]+' <span style="font-weight:400;color:#5F6368">· '+it[1]+'</span></div><div style="font-size:12px;color:#5F6368;margin-top:3px;line-height:1.5">'+it[2]+'</div></div>').join('')
+   +'<p class="note">이 앱은 <b>설계 스크리닝용 1차 근사</b>입니다. 최종 사인오프는 2D/3D field solver(HFSS·Q3D·Polar 등)와 실측 TDR/VNA로 확인하세요. 모든 계산은 브라우저 안에서만 수행되며 입력값이 외부로 전송되지 않습니다.</p>');
+}
+
+/* ===================== 18-1. 도해 (inline SVG) ===================== */
+const FGB='#1A73E8',FGBS='#E8F0FE',FGG='#34A853',FGGS='#E6F4EA',FGR='#EA4335',FGRS='#FCE8E6',FGY='#F9AB00',FGYS='#FEF7E0',FGT='#5F6368';
+const FCU='#C77C2E',FCUD='#8D5220',FDIE='#E8F0FE',FDIES='#C6DAFC';
+function svgFrame(inner,W,H){
+  W=W||320;H=H||110;
+  return '<svg viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg" role="img"><rect x="0" y="0" width="'+W+'" height="'+H+'" rx="10" fill="#F8FBFF"/>'+inner+'</svg>';
+}
+function svgT(x,y,s,size,col,anc){
+  return '<text x="'+x+'" y="'+y+'" font-size="'+(size||9)+'" fill="'+(col||FGT)+'" text-anchor="'+(anc||'middle')+'">'+s+'</text>';
+}
+function hDim(x1,x2,y,txt,col){
+  const m=(x1+x2)/2;
+  return '<line x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<line x1="'+x1+'" y1="'+(y-4)+'" x2="'+x1+'" y2="'+(y+4)+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<line x1="'+x2+'" y1="'+(y-4)+'" x2="'+x2+'" y2="'+(y+4)+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<text x="'+m+'" y="'+(y-5)+'" font-size="9" fill="'+col+'" text-anchor="middle">'+txt+'</text>';
+}
+function vDim(x,y1,y2,txt,col,side){
+  const m=(y1+y2)/2;
+  return '<line x1="'+x+'" y1="'+y1+'" x2="'+x+'" y2="'+y2+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<line x1="'+(x-4)+'" y1="'+y1+'" x2="'+(x+4)+'" y2="'+y1+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<line x1="'+(x-4)+'" y1="'+y2+'" x2="'+(x+4)+'" y2="'+y2+'" stroke="'+col+'" stroke-width="1"/>'
+   +'<text x="'+(x+(side==='l'?-5:5))+'" y="'+(m+3)+'" font-size="9" fill="'+col+'" text-anchor="'+(side==='l'?'end':'start')+'">'+txt+'</text>';
+}
+/* --- 임피던스 단면도 (입력값 비율 반영) --- */
+function drawXsec(){
+  const el=$('impXsec'); if(!el)return;
+  const st=segVal('imp_struct')||'ms';
+  const isSl=(st==='sl'||st==='dsl'), isDiff=(st==='dms'||st==='dsl');
+  const W=V('imp_w'),H=V('imp_h'),T=V('imp_t'),S=V('imp_s'),er=N('imp_er');
+  const X0=40,X1=320,cx=180;
+  const dieTop=isSl?64:88, dieBot=isSl?130:132;
+  let s='<defs><pattern id="cupat" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 L7 0" stroke="#B26A1F" stroke-width="1.4" opacity=".28"/></pattern></defs>';
+  s+='<rect x="'+X0+'" y="'+dieTop+'" width="'+(X1-X0)+'" height="'+(dieBot-dieTop)+'" fill="'+FDIE+'" stroke="'+FDIES+'"/>';
+  const gnd=y=>'<rect x="'+X0+'" y="'+y+'" width="'+(X1-X0)+'" height="8" fill="url(#cupat)" stroke="'+FCUD+'" stroke-width="1"/>';
+  s+=gnd(dieBot);
+  if(isSl)s+='<rect x="'+X0+'" y="'+(dieTop-8)+'" width="'+(X1-X0)+'" height="8" fill="url(#cupat)" stroke="'+FCUD+'" stroke-width="1"/>';
+  const ratio=(H>0&&W>0)?W/H:1;
+  let wpx=Math.max(9,Math.min(280,ratio*26));
+  let spx=(S>0&&H>0)?Math.max(6,Math.min(80,(S/H)*22)):30;
+  const tpx=Math.max(3,Math.min(12,(H>0?T/H:0)*30));
+  if(isDiff){const tot=2*wpx+spx;if(tot>250){const k=250/tot;wpx*=k;spx*=k;}}
+  const cyv=isSl?(dieTop+dieBot)/2:dieTop;
+  const ty=isSl?cyv-tpx/2:dieTop-tpx;
+  const xs=isDiff?[cx-spx/2-wpx,cx+spx/2]:[cx-wpx/2];
+  xs.forEach(x=>{s+='<rect x="'+x.toFixed(1)+'" y="'+ty.toFixed(1)+'" width="'+wpx.toFixed(1)+'" height="'+tpx.toFixed(1)+'" rx="1" fill="'+FCU+'" stroke="'+FCUD+'" stroke-width="1"/>';});
+  xs.forEach((x,i)=>{
+    s+=hDim(x,x+wpx,ty-10,'W '+F(W*1e6,0)+(isDiff?'':'µm'),FGB);
+    if(isDiff&&i===1)s+=hDim(xs[0]+wpx,x,ty-10,'S '+F(S*1e6,0)+'µm',FGG);
+  });
+  s+=vDim(X0+12,dieTop,dieBot,(isSl?'b ':'H ')+F(H*1e6,0)+'µm',FGB,'r');
+  if(tpx>=4)s+=vDim(xs[xs.length-1]+wpx+12,ty,ty+tpx,'T','#5F6368','r');
+  s+=svgT(X1-8,dieBot-7,'εr '+F(er,2),9.5,'#174EA6','end');
+  s+=svgT(X0+2,dieBot+18,'GND',8.5,FGT,'start');
+  if(isSl)s+=svgT(X0+2,dieTop-13,'GND',8.5,FGT,'start');
+  else s+=svgT(X0+2,dieTop-8,'공기',8.5,FGT,'start');
+  const nm={ms:'Microstrip (마이크로스트립)',sl:'Stripline (스트립라인)',dms:'Diff Microstrip (차동)',dsl:'Diff Stripline (차동)'}[st]||'';
+  s+=svgT(cx,20,nm,10,'#3C4043');
+  s+=svgT(cx,182,'단면 비율은 W/H·T/H를 반영 (라벨 값은 실제 입력값)',8.5,FGT);
+  el.setAttribute('viewBox','0 0 360 190');
+  el.innerHTML=s;
+}
+/* --- Via 단면도 --- */
+function drawVia(){
+  const el=$('viaXsec'); if(!el)return;
+  const d=V('via_drill'),pad=V('via_pad'),anti=V('via_anti'),Tb=V('via_t'),Ls=V('via_stub');
+  if(!(d>0)) return;
+  const X0=44,X1=316,cx=180;
+  const yT=34,yB=104;
+  const bar=14;
+  const padpx=Math.max(bar+8,Math.min(90,bar*(pad>0?pad/d:2)));
+  const antpx=Math.max(padpx+10,Math.min(150,bar*(anti>0?anti/d:3.5)));
+  let s='<defs><pattern id="cupat2" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 L7 0" stroke="#B26A1F" stroke-width="1.4" opacity=".28"/></pattern></defs>';
+  s+='<rect x="'+X0+'" y="'+yT+'" width="'+(X1-X0)+'" height="'+(yB-yT)+'" fill="'+FDIE+'" stroke="'+FDIES+'"/>';
+  s+='<rect x="'+X0+'" y="'+(yT-8)+'" width="'+(X1-X0)+'" height="8" fill="url(#cupat2)" stroke="'+FCUD+'"/>';
+  s+='<rect x="'+X0+'" y="'+yB+'" width="'+(X1-X0)+'" height="8" fill="url(#cupat2)" stroke="'+FCUD+'"/>';
+  s+='<line x1="'+(cx-antpx/2)+'" y1="'+yT+'" x2="'+(cx-antpx/2)+'" y2="'+yB+'" stroke="#9AA0A6" stroke-width="1" stroke-dasharray="4 3"/>';
+  s+='<line x1="'+(cx+antpx/2)+'" y1="'+yT+'" x2="'+(cx+antpx/2)+'" y2="'+yB+'" stroke="#9AA0A6" stroke-width="1" stroke-dasharray="4 3"/>';
+  s+='<rect x="'+(cx-bar/2)+'" y="'+(yT-8)+'" width="'+bar+'" height="'+(yB-yT+16)+'" fill="#FFFFFF" stroke="'+FCUD+'" stroke-width="1"/>';
+  s+='<line x1="'+(cx-bar/2-1)+'" y1="'+(yT-8)+'" x2="'+(cx-bar/2-1)+'" y2="'+(yB+8)+'" stroke="'+FCU+'" stroke-width="2"/>';
+  s+='<line x1="'+(cx+bar/2+1)+'" y1="'+(yT-8)+'" x2="'+(cx+bar/2+1)+'" y2="'+(yB+8)+'" stroke="'+FCU+'" stroke-width="2"/>';
+  s+='<rect x="'+(cx-padpx/2)+'" y="'+(yT-11)+'" width="'+padpx+'" height="6" rx="2" fill="'+FCU+'" stroke="'+FCUD+'"/>';
+  s+='<rect x="'+(cx-padpx/2)+'" y="'+(yB+5)+'" width="'+padpx+'" height="6" rx="2" fill="'+FCU+'" stroke="'+FCUD+'"/>';
+  s+=hDim(cx-antpx/2,cx+antpx/2,yB+26,'D2 안티패드 '+F(anti*1e6,0)+'µm','#5F6368');
+  s+=hDim(cx-padpx/2,cx+padpx/2,yT-22,'D1 패드 '+F(pad*1e6,0)+'µm',FGB);
+  const stp=Math.min(40,Math.max(6,((Ls>0&&Tb>0)?Ls/Tb:0)*70));
+  s+='<line x1="'+cx+'" y1="'+(yB+11)+'" x2="'+cx+'" y2="'+(yB+11+stp)+'" stroke="'+FGR+'" stroke-width="3"/>';
+  s+=svgT(cx+6,yB+18+stp,'stub '+F(Ls*1e6,0)+'µm',9,FGR,'start');
+  s+=vDim(X1-14,yT,yB,'T '+F(Tb*1e3,2)+'mm',FGB,'l');
+  s+=svgT(64,yT-16,'드릴 '+F(d*1e6,0)+'µm',9,FGT,'start');
+  el.setAttribute('viewBox','0 0 360 160');
+  el.innerHTML=s;
+}
+/* --- 크로스토크 평면도 --- */
+function drawXt(){
+  const el=$('xtFig'); if(!el)return;
+  const W=V('xt_w'),S=V('xt_s');
+  const tw=10;
+  const gap=(W>0&&S>0)?Math.max(8,Math.min(60,(S/W)*12)):24;
+  const y1=26,y2=y1+tw+gap,y3=y2+tw+gap;
+  const x0=54,x1=300;
+  let s='';
+  s+='<rect x="'+x0+'" y="'+y1+'" width="'+(x1-x0)+'" height="'+tw+'" fill="'+FGB+'" opacity=".18" stroke="'+FGB+'"/>';
+  s+='<rect x="'+x0+'" y="'+y2+'" width="'+(x1-x0)+'" height="'+tw+'" fill="'+FGB+'" opacity=".45" stroke="'+FGB+'"/>';
+  s+='<rect x="'+x0+'" y="'+y3+'" width="'+(x1-x0)+'" height="'+tw+'" fill="'+FGGS+'" stroke="'+FGG+'"/>';
+  s+=svgT(x1+6,y2+8,'aggressor',8,FGB,'start');
+  s+=svgT(x1+6,y3+8,'victim',8,FGG,'start');
+  s+='<path d="M'+(x0+70)+' '+(y2+tw+3)+' q-14 10 0 18" fill="none" stroke="'+FGR+'" stroke-width="1.6"/><path d="M'+(x0+70)+' '+(y3-3)+' l-9 4 v-8 z" fill="'+FGR+'"/>';
+  s+=svgT(x0+58,y3-8,'NEXT',8,FGR,'end');
+  s+='<path d="M'+(x1-70)+' '+(y2+tw+3)+' q14 10 0 18" fill="none" stroke="'+FGY+'" stroke-width="1.6"/><path d="M'+(x1-70)+' '+(y3-3)+' l9 4 v-8 z" fill="'+FGY+'"/>';
+  s+=svgT(x1-58,y3-8,'FEXT',8,'#B06000','start');
+  s+=hDim(x0+20,x0+20+Math.min(70,Math.max(16,tw*3)),y1-8,'W '+F(W*1e6,0)+'µm',FGB);
+  s+=vDim(x0-14,y2+tw,y3,'S '+F(S*1e6,0)+'µm',FGG,'l');
+  s+=svgT(180,y3+tw+20,'간격이 3W·5W로 벌어질수록 결합은 지수적으로 감소',8.5,FGT);
+  el.setAttribute('viewBox','0 0 360 140');
+  el.innerHTML=s;
+}
+/* --- 디캡 배치 반경 --- */
+function drawDec(){
+  const el=$('decFig'); if(!el)return;
+  const cx=150,cy=84;
+  const R=(RES.dec&&isFinite(RES.dec.Rm))?RES.dec.Rm:0;
+  const Rp=R>0?Math.max(14,Math.min(104,(R/0.02)*104)):0;
+  let s='';
+  if(Rp>0)s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+Rp.toFixed(1)+'" fill="'+FGGS+'" opacity=".55" stroke="'+FGG+'" stroke-width="1.2" stroke-dasharray="5 3"/>';
+  s+='<rect x="'+(cx-14)+'" y="'+(cy-14)+'" width="28" height="28" rx="4" fill="'+FGBS+'" stroke="'+FGB+'"/>';
+  s+=svgT(cx,cy+3,'IC',8.5,FGB);
+  const cap=(x,y,col)=>'<rect x="'+(x-4)+'" y="'+(y-3)+'" width="8" height="6" rx="1" fill="'+col+'" stroke="'+(col===FGR?FGR:'#137333')+'"/>';
+  if(Rp>0){
+    s+=cap(cx+Rp*0.45,cy-Rp*0.5,FGG)+cap(cx-Rp*0.6,cy-Rp*0.35,FGG)+cap(cx-Rp*0.2,cy+Rp*0.62,FGG);
+    s+=cap(cx+Rp*1.12,cy+Rp*0.55,FGR);
+    s+='<line x1="'+(cx+8)+'" y1="'+cy+'" x2="'+(cx-8)+'" y2="'+cy+'" stroke="'+FGB+'" stroke-width="1"/>';
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+Rp)+'" y2="'+cy+'" stroke="'+FGB+'" stroke-width="1.4"/>';
+    s+=svgT(cx+Rp/2,cy-5,'R_max '+F(R*1e3,1)+'mm',9,FGB);
+    s+=svgT(cx+Rp*1.12,cy+Rp*0.55+16,'범위 밖',8,FGR);
+  }else{
+    s+=svgT(cx,cy+34,'입력값을 확인하세요',9,FGT);
+  }
+  s+=svgT(150,168,'원 안쪽 = 위상 마진 내 배치 가능 영역',8.5,FGT);
+  el.setAttribute('viewBox','0 0 300 180');
+  el.innerHTML=s;
+}
+/* --- 수식 도감 미니 그림 --- */
+function figSvg(k){
+  const B=FGB,BS=FGBS,G=FGG,GS=FGGS,R=FGR,RS=FGRS,Y=FGY,YS=FGYS,GY=FGT;
+  const t=(x,y,s,size,col,anc)=>svgT(x,y,s,size,col,anc);
+  switch(k){
+    case 'z0':return svgFrame(
+      '<rect x="40" y="28" width="220" height="46" rx="8" fill="'+BS+'" stroke="'+B+'" stroke-width="1.2"/>'
+      +'<line x1="40" y1="51" x2="260" y2="51" stroke="'+B+'" stroke-width="1.2" stroke-dasharray="4 3" opacity=".55"/>'
+      +[0,1,2,3,4].map(i=>'<line x1="'+(68+i*44)+'" y1="31" x2="'+(68+i*44)+'" y2="71" stroke="#A8C7FA" stroke-width="1"/>').join('')
+      +t(276,44,'L′',10,B,'start')+t(276,66,'C′',10,G,'start')
+      +t(160,96,'Z₀ = √(L′/C′) — 선로가 버티는 압력의 기준',9));
+    case 'tpd':return svgFrame(
+      '<rect x="152" y="12" width="152" height="74" rx="8" fill="'+BS+'" opacity=".85"/>'
+      +'<path d="M14 52 q10 -15 20 0 t20 0 t20 0 t20 0 t20 0 t20 0" fill="none" stroke="'+B+'" stroke-width="1.7"/>'
+      +'<path d="M160 52 q7 -11 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0" fill="none" stroke="'+R+'" stroke-width="1.7"/>'
+      +t(92,84,'진공: 빠름',9,GY)+t(228,84,'유전체: √εeff 만큼 느림',9,R)
+      +t(160,24,'εr > 1',9,B));
+    case 'gamma':return svgFrame(
+      '<rect x="238" y="22" width="9" height="60" rx="3" fill="#DADCE0" stroke="#9AA0A6"/>'
+      +'<line x1="40" y1="42" x2="230" y2="42" stroke="'+B+'" stroke-width="1.8"/><path d="M230 42 l-10 -4 v8 z" fill="'+B+'"/>'
+      +'<line x1="230" y1="64" x2="66" y2="64" stroke="'+R+'" stroke-width="1.8"/><path d="M66 64 l10 -4 v8 z" fill="'+R+'"/>'
+      +t(120,34,'입사파',9,B)+t(130,86,'반사 Γ = (Z_L − Z₀)/(Z_L + Z₀)',9,R)
+      +t(262,52,'부하',8.5,GY,'start'));
+    case 'vswr':return svgFrame(
+      '<path d="M22 56 Q52 22 82 56 Q112 22 142 56 Q172 22 202 56 Q232 22 262 56" fill="none" stroke="'+B+'" stroke-width="1.5"/>'
+      +'<path d="M22 56 Q52 90 82 56 Q112 90 142 56 Q172 90 202 56 Q232 90 262 56" fill="none" stroke="'+B+'" stroke-width="1.5" opacity=".55"/>'
+      +'<line x1="22" y1="56" x2="280" y2="56" stroke="#DADCE0" stroke-dasharray="4 3"/>'
+      +'<line x1="52" y1="22" x2="52" y2="90" stroke="'+G+'" stroke-width="1" stroke-dasharray="2 2"/>'
+      +t(52,18,'Vmax',8.5,G)+t(180,102,'VSWR = Vmax / Vmin',9));
+    case 'db':return svgFrame(
+      '<rect x="40" y="26" width="40" height="12" rx="3" fill="'+B+'"/>'+t(92,36,'1× · 0 dB',9,GY,'start')
+      +'<rect x="40" y="50" width="100" height="12" rx="3" fill="'+G+'"/>'+t(152,60,'10× · 10 dB',9,GY,'start')
+      +'<rect x="40" y="74" width="200" height="12" rx="3" fill="'+Y+'"/>'+t(252,84,'100× · 20 dB',9,GY,'start')
+      +t(160,20,'곱셈 → 덧셈으로 바꿔 주는 눈금',9));
+    case 'bw':return svgFrame(
+      '<path d="M26 82 L108 82 L150 30 L296 30" fill="none" stroke="'+B+'" stroke-width="1.8"/>'
+      +'<line x1="108" y1="30" x2="108" y2="88" stroke="'+R+'" stroke-dasharray="3 2"/>'
+      +'<line x1="150" y1="30" x2="150" y2="88" stroke="'+R+'" stroke-dasharray="3 2"/>'
+      +t(129,98,'tr',9,R)+t(226,20,'BW ≈ 0.35 / tr  (무릎 ≈ 0.5/tr)',9,GY));
+    case 'skin':return svgFrame(
+      '<rect x="36" y="30" width="240" height="52" rx="3" fill="'+YS+'" stroke="'+Y+'"/>'
+      +[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>'<circle cx="'+(50+i*19)+'" cy="38" r="2.3" fill="'+B+'"/>').join('')
+      +[0,1,2,3,4,5].map(i=>'<circle cx="'+(60+i*38)+'" cy="52" r="1.8" fill="'+B+'" opacity=".45"/>').join('')
+      +[0,1,2].map(i=>'<circle cx="'+(90+i*70)+'" cy="68" r="1.4" fill="'+B+'" opacity=".25"/>').join('')
+      +'<line x1="288" y1="30" x2="288" y2="40" stroke="'+R+'" stroke-width="1.4"/>'
+      +t(296,62,'δ',9,R,'start')+t(120,96,'고주파 전류는 표면에만 몰린다',9));
+    case 'stub':return svgFrame(
+      '<rect x="26" y="24" width="268" height="7" rx="2" fill="'+FCU+'" stroke="'+FCUD+'"/>'
+      +'<rect x="196" y="31" width="7" height="52" fill="'+FCU+'" stroke="'+FCUD+'"/>'
+      +'<line x1="120" y1="60" x2="196" y2="60" stroke="'+R+'" stroke-width="1.2" stroke-dasharray="3 2"/>'
+      +t(158,54,'λ/4',9,R)+t(160,96,'남은 꼬리가 λ/4가 되면 그 주파수가 공진',9));
+    case 'mscross':return svgFrame(
+      '<rect x="40" y="46" width="240" height="34" fill="'+BS+'" stroke="'+FDIES+'"/>'
+      +'<rect x="150" y="38" width="52" height="8" fill="'+FCU+'" stroke="'+FCUD+'"/>'
+      +'<rect x="40" y="80" width="240" height="7" fill="#E0E3E7" stroke="#9AA0A6"/>'
+      +t(176,34,'W',8.5,B)+t(176,66,'H',8.5,B)+t(296,50,'εr',8.5,'#174EA6','start')
+      +t(160,100,'폭↑ → L↓ → Z₀↓ · 두께↑ → C↑ → Z₀↓',9));
+    case 'cap':return svgFrame(
+      '<line x1="118" y1="26" x2="118" y2="66" stroke="'+B+'" stroke-width="3"/>'
+      +'<line x1="134" y1="26" x2="134" y2="66" stroke="'+B+'" stroke-width="3"/>'
+      +'<path d="M134 66 q9 12 18 0 q9 12 18 0 q9 12 18 0" fill="none" stroke="'+G+'" stroke-width="1.8"/>'
+      +t(126,20,'C',9,B)+t(196,74,'ESL (다리)',9,G,'start')
+      +t(160,100,'공진 위에서는 인덕터로 변한다',9));
+    case 'ztarget':return svgFrame(
+      '<rect x="60" y="34" width="180" height="56" rx="6" fill="'+BS+'" stroke="'+B+'"/>'
+      +'<rect x="60" y="58" width="180" height="32" rx="4" fill="#A8C7FA" opacity=".7"/>'
+      +'<line x1="60" y1="58" x2="240" y2="58" stroke="'+R+'" stroke-dasharray="4 3"/>'
+      +'<path d="M262 40 h22 v26 h-12" fill="none" stroke="'+G+'" stroke-width="2"/>'
+      +t(150,52,'Vdd 여유',8.5,R)+t(250,86,'ΔI',9,G,'start')
+      +t(160,104,'Z_target = Vdd·리플% / ΔI',9));
+    case 'vialc':return svgFrame(
+      '<path d="M60 44 q10 -16 20 0 q10 -16 20 0 q10 -16 20 0" fill="none" stroke="'+G+'" stroke-width="2"/>'
+      +'<line x1="160" y1="26" x2="160" y2="64" stroke="'+B+'" stroke-width="3"/>'
+      +'<line x1="176" y1="26" x2="176" y2="64" stroke="'+B+'" stroke-width="3"/>'
+      +t(120,84,'L_via (코일)',9,G)+t(200,84,'C_via (평판)',9,B,'start')
+      +t(160,102,'Z_via = √(L/C) 가 50Ω과 다르면 반사',9));
+    case 'ipc':return svgFrame(
+      '<rect x="34" y="42" width="252" height="18" rx="4" fill="'+FCU+'" stroke="'+FCUD+'"/>'
+      +'<path d="M70 34 q6 -10 12 0 M100 34 q6 -10 12 0 M130 34 q6 -10 12 0 M160 34 q6 -10 12 0" fill="none" stroke="'+R+'" stroke-width="1.6"/>'
+      +'<line x1="34" y1="72" x2="140" y2="72" stroke="'+B+'" stroke-width="1.6"/><path d="M140 72 l-9 -4 v8 z" fill="'+B+'"/>'
+      +t(200,86,'I ↑ → 발열 I²R',9,R,'start')+t(160,102,'단면적·ΔT로 허용 전류가 결정',9));
+    case 'next':return svgFrame(
+      '<rect x="40" y="30" width="240" height="12" rx="3" fill="'+B+'" opacity=".5"/>'
+      +'<rect x="40" y="66" width="240" height="12" rx="3" fill="'+GS+'" stroke="'+G+'"/>'
+      +'<path d="M120 54 q-16 8 0 14" fill="none" stroke="'+R+'" stroke-width="1.6"/><path d="M120 68 l-9 3 v-7 z" fill="'+R+'"/>'
+      +t(104,48,'NEXT',8,R,'end')
+      +'<path d="M210 54 q16 8 0 14" fill="none" stroke="'+Y+'" stroke-width="1.6"/><path d="M210 68 l9 3 v-7 z" fill="'+Y+'"/>'
+      +t(226,48,'FEXT',8,'#B06000','start')
+      +t(160,100,'가까운 쪽은 더해지고 먼 쪽은 상쇄',9));
+    case 'alphac':return svgFrame(
+      '<path d="M40 62 L70 50 L100 62 L130 48 L160 62 L190 50 L220 62 L250 50 L280 62" fill="none" stroke="'+FCUD+'" stroke-width="2"/>'
+      +'<path d="M40 74 L70 62 L100 74 L130 60 L160 74 L190 62 L220 74 L250 62 L280 74" fill="none" stroke="'+R+'" stroke-width="1.6" stroke-dasharray="4 3"/>'
+      +t(160,92,'전류가 언덕을 넘어 실제 이동거리 ↑',9));
+    case 'alphad':return svgFrame(
+      [0,1,2].map(i=>'<g><ellipse cx="'+(90+i*70)+'" cy="52" rx="16" ry="7" fill="'+BS+'" stroke="'+B+'" transform="rotate('+(i*24)+' '+(90+i*70)+' 52)"/><line x1="'+(90+i*70)+'" y1="52" x2="'+(90+i*70)+'" y2="38" stroke="'+B+'" stroke-width="1.4"/></g>').join('')
+      +'<path d="M120 76 q10 8 20 0 M190 76 q10 8 20 0" fill="none" stroke="'+R+'" stroke-width="1.6"/>'
+      +t(160,100,'분자의 흔들림 = tanδ (열로 손실)',9));
+    case 'irdrop':return svgFrame(
+      '<path d="M30 46 h90 l16 14 h150" fill="none" stroke="'+B+'" stroke-width="3" opacity=".5"/>'
+      +'<line x1="30" y1="36" x2="30" y2="56" stroke="'+B+'" stroke-width="2"/>'
+      +t(40,30,'Vdd 1.0V',9,B,'start')+t(250,40,'V_load',9,R,'end')
+      +'<path d="M150 70 q10 -8 20 0 q10 8 20 0" fill="none" stroke="'+R+'" stroke-width="1.4"/>'
+      +t(160,94,'ΔV = I·R — 길고 가늘면 끝에서 압력이 떨어진다',9));
+    case 'ssn':return svgFrame(
+      '<path d="M34 40 h74 l20 -24 H280" fill="none" stroke="'+B+'" stroke-width="1.8"/>'
+      +t(60,34,'I(t)',9,B)+t(220,22,'di/dt = ΔI/tr',9,B)
+      +'<path d="M34 80 h120 l10 12 l10 -12 h106" fill="none" stroke="'+R+'" stroke-width="1.8"/>'
+      +t(150,100,'V_ssn = L_eff · ΔI / tr',9,R)
+      +'<line x1="108" y1="16" x2="108" y2="46" stroke="#DADCE0" stroke-dasharray="3 2"/>');
+    case 'decap':return svgFrame(
+      '<rect x="146" y="42" width="28" height="28" rx="4" fill="'+BS+'" stroke="'+B+'"/>'
+      +'<circle cx="160" cy="56" r="40" fill="'+GS+'" opacity=".5" stroke="'+G+'" stroke-dasharray="5 3"/>'
+      +'<rect x="176" y="20" width="8" height="6" fill="'+G+'"/><rect x="114" y="66" width="8" height="6" fill="'+G+'"/>'
+      +'<rect x="206" y="74" width="8" height="6" fill="'+R+'"/>'
+      +'<line x1="160" y1="56" x2="200" y2="56" stroke="'+B+'" stroke-width="1.3"/>'
+      +t(180,50,'R_max',8.5,B)+t(160,104,'λ/10 안쪽에 디캡을 두면 위상이 덜 틀어진다',9));
+  }
+  return '';
+}
+const FIG_MAP={
+  '특성 임피던스 Z₀':'z0',
+  '전파 지연 tpd':'tpd',
+  '반사계수 Γ':'gamma',
+  'VSWR':'vswr',
+  'dB 변환':'db',
+  '상승시간 ↔ 대역폭':'bw',
+  '표피깊이 δ (Skin Depth)':'skin',
+  'λ/4 Stub 공진':'stub',
+  '마이크로스트립 Z₀ (Hammerstad–Jensen)':'mscross',
+  '커패시터 자기공진 f₀':'cap',
+  'PDN 목표 임피던스':'ztarget',
+  'Via 인덕턴스·커패시턴스':'vialc',
+  'IPC-2221 전류 용량':'ipc',
+  '근단 크로스토크 Kb':'next',
+  '도체손실 αc (Wheeler 증분 인덕턴스)':'alphac',
+  '유전손실 αd':'alphad',
+  'DC IR Drop':'irdrop',
+  '동시 스위칭 노이즈 (SSN)':'ssn',
+  '디캡 유효 배치 반경':'decap'
+};
+
+/* ===================== 18. 리포트 ===================== */
+function buildReport(){
+  const L=[];
+  const d=new Date();
+  const pad=n=>(n<10?'0':'')+n;
+  L.push('■ SI/PI 포켓 계산기 결과');
+  L.push(d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()));
+  if(STK_CUR){const sp=allStack().find(x=>x.id===STK_CUR);if(sp)L.push('· 스택업 프리셋: '+sp.name+' ('+stkMeta(sp)+')');}
+  L.push('');
+  if(RES.imp){const r=RES.imp;
+    L.push('[1] 임피던스 — '+(r.isSl?'Stripline':'Microstrip')+(r.isDiff?' (differential)':''));
+    L.push('· 스택업: W '+F(r.W*1e6,1)+'µm / H(or b) '+F(r.H*1e6,1)+'µm / T '+F(r.T*1e6,1)+'µm / εr '+F(r.er,2)+(r.isDiff?' / S '+F(r.S*1e6,1)+'µm':''));
+    if(r.isDiff)L.push('· Zdiff '+F(r.zdiff,1)+'Ω (Zodd '+F(r.zodd,1)+', Zeven '+F(r.zeven,1)+'), εeff '+F(r.eeff,3));
+    else L.push('· Z₀ '+F(r.z0,1)+'Ω, εeff '+F(r.eeff,3));
+    L.push('· tpd '+F(r.tpd,2)+' ps/mm ('+F(r.tpd*25.4,1)+' ps/in), L′ '+F(r.Lp,3)+' nH/mm, C′ '+F(r.Cp,3)+' pF/mm');
+    if(RES.solve&&RES.solve.ok)L.push('· 역산: '+F(RES.solve.tgt,1)+'Ω → W '+F(RES.solve.w*1e6,1)+'µm');
+    if(r.mesh)L.push('· 메쉬 GND: 개구율 '+F(r.mesh.fa*100,1)+'% → Z '+(r.isDiff?F(r.mesh.Zdiff,1):F(r.mesh.Z0,1))+'Ω (×'+F(r.mesh.k,3)+'), tpd '+F(r.mesh.tpd,2)+'ps/mm');
+    L.push('');}
+  if(RES.loss){const r=RES.loss;
+    L.push('[2] 손실 — '+(r.kind==='sl'?'Stripline':'Microstrip')+', '+E(r.f)+'Hz');
+    L.push('· 총 '+F(r.tot,4)+' dB/mm ('+F(r.tot*25.4,2)+' dB/in) — αc '+F(r.ac,4)+' / αd '+F(r.ad,4)+' dB/mm');
+    L.push('· 길이 '+F(r.len*1e3,0)+'mm에서 '+F(r.db_total,2)+' dB');
+    L.push('');}
+  if(RES.via){const r=RES.via;
+    L.push('[3] Via');
+    L.push('· L '+F(r.Lv,3)+' nH, C '+F(r.Cv,3)+' pF, Z '+F(r.Zv,1)+'Ω');
+    L.push('· Stub 공진 '+F(r.fres/1e9,2)+' GHz (허용 '+F(r.Lmax*1e3,2)+'mm / 현재 '+F(r.Ls*1e3,2)+'mm)');
+    L.push('');}
+  if(RES.tsv){const r=RES.tsv;
+    L.push('[3-1] TSV — '+(r.mode==='diff'?'차동':'싱글')+' · S:G Ng '+F(r.Ng,2));
+    L.push('· 신호: Z '+F(r.Z,1)+'Ω, L_loop '+F(r.Lloop*1e12,1)+'pH, GND 필요 '+F(r.Ng_need,0)+'개');
+    L.push('· 전원: L_pair '+F(r.Lpair*1e12,1)+'pH, R_pair '+F(r.Rpair*1e3,2)+'mΩ → '+F(r.N,0)+'쌍 (IR '+F(r.IRp*1e3,2)+'mV'+(r.okp===false?' · 보유 부족':'')+')');
+    L.push('· 캐스케이드: R_total '+F(r.Rt*1e3,2)+'mΩ, L_total '+F(r.Lt*1e12,0)+'pH, IR '+F(r.IR*1e3,2)+'mV, RC '+F(r.RC*1e15,1)+'fs');
+    L.push('');}
+  if(RES.xt){const r=RES.xt;
+    L.push('[4] 크로스토크 — '+(r.kind==='sl'?'Stripline':'Microstrip'));
+    L.push('· NEXT '+F(r.next,2)+'% ('+F(r.nextdB,1)+' dB), FEXT '+F(r.fext,2)+'%');
+    L.push('· 간격/선폭 '+F(r.r3,1)+'W, 포화길이 '+F(r.Lsat*1e3,1)+'mm');
+    L.push('');}
+  if(RES.stub){const r=RES.stub;
+    L.push('[5] Stub 공진');
+    L.push('· f_res '+F(r.fres/1e9,2)+' GHz, 목표 주파수 허용길이 '+F(r.Lmax*1e3,2)+'mm (현재 '+F(r.Ls*1e3,2)+'mm)');
+    L.push('');}
+  if(RES.pdn){const r=RES.pdn;
+    L.push('[6] PDN');
+    L.push('· Z_target '+F(r.Zt*1e3,2)+'mΩ (ΔI '+F(r.di,2)+'A) · Z_target_AC '+F((r.ZtAC>0?r.ZtAC:NaN)*1e3,2)+'mΩ');
+    L.push('· Z_target(f) 마스크 기준 '+F(r.Zbase*1e3,2)+'mΩ ('+(r.base==='zac'?'AC':'총 예산')+'), f_knee '+F(r.fknee/1e6,2)+'MHz'+(isFinite(r.fcp)?' · f_cp '+F(r.fcp/1e6,2)+'MHz':''));
+    L.push('· 최대 |Z| '+F(r.zmax*1e3,2)+'mΩ @ '+E(r.fmax)+'Hz, 마스크 최대 초과 '+F(r.worst,1)+'dB');
+    L.push('· 반공진 피크 '+r.peaks+'개, 마스크 초과 구간 '+r.bands+'개');
+    if(RES.ssn){const s=RES.ssn;
+      L.push('· SSN: V='+F(s.Vssn*1e3,1)+'mV ('+F(s.pct,2)+'% of '+F(s.vdd,2)+'V) → '+(s.ok?'PASS':'FAIL')+' (L_eff '+F(s.Le*1e9,3)+'nH, ΔI '+F(s.di,2)+'A, tr '+F(s.tr*1e9,3)+'ns)');}
+    if(RES.dec){const d2=RES.dec;
+      L.push('· 디캡 배치 반경: λ '+F(d2.lam*1e3,1)+'mm → R_max '+F(d2.Rm*1e3,2)+'mm ('+d2.mode+', f_max '+F(d2.f/1e6,0)+'MHz, 왕복 '+F(d2.rt*1e12,1)+'ps)');}
+    if(RES.plane){const p=RES.plane;
+      L.push('· 평면: C '+F(p.C*1e12,1)+'pF ('+F(p.pFmm2,2)+'pF/mm²), f_TM10 '+F(p.f10/1e9,2)+'GHz / f_TM01 '+F(p.f01/1e9,2)+'GHz / f_TM11 '+F(p.f11/1e9,2)+'GHz');}
+    if(RES.pva){const p=RES.pva;
+      L.push('· 전원 비아: L_pair '+F(p.Lpair*1e12,1)+'pH → '+F(p.N,0)+'쌍 필요 (L_eff '+F(p.Leff*1e12,1)+'pH, IR '+F(p.dV*1e3,2)+'mV)');}
+    if(RES.pb){const p=RES.pb;
+      L.push('· 리플 예산: 총 '+F(p.tot,1)+'mV ('+F(p.pct,2)+'%, 허용 '+F(p.allowed,1)+'mV) → '+(p.ok?'PASS':'FAIL')+' · 최대 기여 '+p.dom+' · RSS '+F(p.rss,1)+'mV');}
+    L.push('');}
+  if(RES.ch){const r=RES.ch;
+    L.push('[7] 채널 마진');
+    L.push('· '+r.mod+' '+F(r.rate,1)+'Gbps, Nyquist '+F(r.nyq/1e9,2)+'GHz');
+    L.push('· IL '+F(r.il,1)+'dB / 예산 '+F(r.budget,1)+'dB → 여유 '+F(r.margin,1)+'dB ('+r.verdict+')');
+    L.push('');}
+  if(RES.s2p){const r=RES.s2p;
+    L.push('[8] S-파라미터 ('+r.name+', '+r.np+'-port, '+r.pts+'pt)');
+    L.push('· '+F(r.fq/1e9,2)+'GHz에서 IL '+F(r.il,2)+'dB / RL '+F(r.rl,1)+'dB');
+    if(r.list&&r.list.length>1){
+      L.push('· 비교 '+r.files+'개 (Δ는 기준 '+r.name+' 대비):');
+      r.list.forEach(function(it){L.push('  - '+it[0]+': IL '+F(it[1],2)+'dB (Δ'+(it[1]-r.il>=0?'+':'')+F(it[1]-r.il,2)+') / RL '+F(it[2],1)+'dB');});
+    }
+    const bf=baseFile();
+    if(bf){const g=s2pInterpG(bf.G,r.fq);
+      if(g){const z=gammaToZ(g[0],g[1]);
+        L.push('· 스미스: z='+F(z[0],3)+(z[1]<0?'−':'+')+'j'+F(Math.abs(z[1]),3)+', Z='+F(z[0]*bf.zref,1)+(z[1]<0?'−':'+')+'j'+F(Math.abs(z[1])*bf.zref,1)+'Ω @ '+F(r.fq/1e9,2)+'GHz');}}
+    L.push('');}
+  if(RES.ir){const r=RES.ir;
+    L.push('[9] DC IR Drop');
+    L.push('· R '+F(r.R*1e3,2)+'mΩ, ΔV '+F(r.dV*1e3,2)+'mV ('+F(r.pct,2)+'%), V_load '+F(r.Vload,4)+'V, P '+F(r.P*1e3,1)+'mW → '+(r.ok?'PASS':'FAIL'));
+    L.push('');}
+  if(RES.cur){const r=RES.cur;
+    L.push('[10] 전류 용량 (IPC-2221)');
+    L.push('· 최대 '+F(r.I,2)+'A (A='+F(r.A,1)+'mil²), R '+F(r.Rcm,3)+'mΩ/mm');
+    L.push('');}
+  if(RES.tdr){const r=RES.tdr;
+    L.push('[11] TDR');
+    L.push('· '+(r.src==='s2p'?'실측 S11 IFFT':'계산기 C/L')+' → Z_min '+F(r.zmin,1)+'Ω / Z_max '+F(r.zmax,1)+'Ω'+(r.dev!=null?' (최대 편차 '+F(r.dev,1)+'%)':''));
+    L.push('');}
+  if(RES.eye){const r=RES.eye;
+    L.push('[12] 아이 다이어그램');
+    L.push('· EH '+F(r.EH,0)+'mV, EW '+F(r.ewUI*100,1)+'% UI, A_rx '+F(r.Arx,0)+'mV, IL '+F(r.il,1)+'dB → '+r.verdict);
+    L.push('');}
+  L.push('— 브라우저 로컬 계산 (SI/PI Pocket Calc)');
+  return L.join('\n');
+}
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),1900);}
+function copyReport(){
+  const txt=buildReport();
+  const done=()=>toast('리포트를 복사했습니다 ('+txt.split('\n').length+'줄)');
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallback());
+  } else fallback();
+  function fallback(){
+    const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}
+    ta.remove();
+    if(ok)done();else{setHTML('toast',txt.replace(/\n/g,'<br>'));$('toast').classList.add('on');}
+  }
+}
+
+/* ===================== 18-2. TDR · 아이 · 규격 대조 ===================== */
+function ifft(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){
+    let bit=n>>1;
+    for(;j&bit;bit>>=1)j^=bit;
+    j^=bit;
+    if(i<j){const tr=re[i];re[i]=re[j];re[j]=tr;const ti=im[i];im[i]=im[j];im[j]=ti;}
+  }
+  for(let len=2;len<=n;len<<=1){
+    const ang=2*PI/len;
+    for(let i=0;i<n;i+=len){
+      for(let k=0;k<len/2;k++){
+        const wr=Math.cos(ang*k),wi=Math.sin(ang*k);
+        const ur=re[i+k],ui=im[i+k];
+        const vr=re[i+k+len/2]*wr-im[i+k+len/2]*wi;
+        const vi=re[i+k+len/2]*wi+im[i+k+len/2]*wr;
+        re[i+k]=ur+vr;im[i+k]=ui+vi;
+        re[i+k+len/2]=ur-vr;im[i+k+len/2]=ui-vi;
+      }
+    }
+  }
+  for(let i=0;i<n;i++){re[i]/=n;im[i]/=n;}
+}
+function tdrFromS2P(file,Zref){
+  const N=512,fmax=Math.max(file.fmax,1e9);
+  const half=N/2;
+  const re=new Float64Array(N),im=new Float64Array(N);
+  for(let i=0;i<=half;i++){
+    const fr=fmax*i/half;
+    const g=s2pInterpG(file.G,fr)||[0,0];
+    const w=0.5-0.5*Math.cos(2*PI*i/half);
+    re[i]=g[0]*w;im[i]=g[1]*w;
+    if(i>0&&i<half){re[N-i]=re[i];im[N-i]=-im[i];}
+  }
+  ifft(re,im);
+  const dt=1/(2*fmax),Z0v=Zref||50,lim=Math.min(half,Math.round(400e-12/dt));
+  const out=[];let cum=0;
+  for(let n=0;n<lim;n++){
+    cum+=re[n];
+    const g=Math.max(-0.95,Math.min(0.95,cum));
+    out.push([n*dt*1e12,Z0v*(1+g)/(1-g)]);
+  }
+  return out;
+}
+function tdrCalcCurve(C,L,tr,Z0v){
+  const tauC=C>0?Z0v*C/2:Infinity, tauL=L>0?L/(2*Z0v):Infinity;
+  const tmax=Math.max(120,10*Math.max(isFinite(tauC)?tauC:0,isFinite(tauL)?tauL:0,tr*1e-12)*1e12);
+  const N=320,dt=tmax/(N-1);
+  const g=new Float64Array(N);
+  for(let i=0;i<N;i++){
+    const t=i*dt;
+    let v=0;
+    if(isFinite(tauL))v+=Math.exp(-t/(tauL*1e12));
+    if(isFinite(tauC))v-=Math.exp(-t/(tauC*1e12));
+    g[i]=v;
+  }
+  if(tr>0){
+    const sig=tr/2.355,rad=Math.max(1,Math.ceil(3*sig/dt));
+    const k=[];let ks=0;
+    for(let j=-rad;j<=rad;j++){const w=Math.exp(-0.5*Math.pow(j*dt/sig,2));k.push(w);ks+=w;}
+    const out=new Float64Array(N);
+    for(let i=0;i<N;i++){let s=0;for(let j=-rad;j<=rad;j++){const idx=Math.min(N-1,Math.max(0,i+j));s+=g[idx]*k[j+rad];}out[i]=s/ks;}
+    for(let i=0;i<N;i++)g[i]=out[i];
+  }
+  const out=[];
+  for(let i=0;i<N;i++){
+    const gg=Math.max(-0.95,Math.min(0.95,g[i]));
+    out.push([i*dt,Z0v*(1+gg)/(1-gg)]);
+  }
+  return {d:out,tmax:tmax,tauC:tauC*1e12,tauL:tauL*1e12};
+}
+function tdrRun(){
+  const el=$('tdr_kpis'); if(!el)return;
+  const src=segVal('tdr_src')||'calc';
+  const Z0v=N('tdr_z0')||50;
+  if(src==='s2p'){
+    const vis=visFiles();
+    if(!vis.length){kpis(el,[{k:'S-파라 파일 없음',v:'—'}]);rows($('tdr_rows'),[]);
+      chart($('tdrChart'),{xmin:0,xmax:300,ymin:0,ymax:150,xlab:'시간 (ps)',ylab:'Z (Ω)',target:Z0v,series:[]});
+      setHTML('tdrLegend','');return;}
+    const series=vis.map(f=>({d:tdrFromS2P(f,f.zref),color:f.color,w:(f===baseFile()?2:1.5)}));
+    let zmin=Infinity,zmax=-Infinity,tmax=0;
+    series.forEach(se=>se.d.forEach(p=>{if(p[1]<zmin)zmin=p[1];if(p[1]>zmax)zmax=p[1];if(p[0]>tmax)tmax=p[0];}));
+    chart($('tdrChart'),{W:360,H:220,xmin:0,xmax:Math.max(50,Math.min(400,tmax)),ymin:0,ymax:Math.max(120,F(zmax,0)+20),
+      xlab:'시간 (ps)',ylab:'Z (Ω)',target:Z0v,series:series});
+    setHTML('tdrLegend',vis.map(f=>'<span><i style="background:'+f.color+'"></i>'+esc(f.name)+' ('+(f.nport>=4?'Zdiff':'Z')+')</span>').join(''));
+    const dev=Math.max(Math.abs(zmin-Z0v),Math.abs(zmax-Z0v))/Z0v*100;
+    kpis(el,[
+      {k:'Z_min (실측)',v:F(zmin,1),u:'Ω',hl:true},
+      {k:'Z_max (실측)',v:F(zmax,1),u:'Ω'},
+      {k:'최대 편차',v:F(dev,1),u:'%'},
+      {k:'판정 (±10%)',v:dev<=10?'PASS':(dev<=20?'MARGINAL':'FAIL')}]);
+    rows($('tdr_rows'),[
+      {k:'파일 수',v:vis.length+' 개'},
+      {k:'기준 임피던스',v:F(baseFile().zref,0)+' Ω ('+(baseFile().nport>=4?'차동':'싱글')+')'},
+      {k:'표시 구간',v:'0 ~ '+F(Math.min(400,tmax),0)+' ps'},
+      {k:'IFFT 격자',v:'512 pt · Hann 윈도'}]); 
+    RES.tdr={src:'s2p',zmin:zmin,zmax:zmax,dev:dev};
+    return;
+  }
+  const C=V('tdr_c'),L=V('tdr_l'),tr=V('tdr_tr');
+  if(!(C>0||L>0)){kpis(el,[{k:'입력 확인',v:'—'}]);return;}
+  const r=tdrCalcCurve(C,L,tr,Z0v);
+  let zmin=Infinity,zmax=-Infinity;
+  r.d.forEach(p=>{if(p[1]<zmin)zmin=p[1];if(p[1]>zmax)zmax=p[1];});
+  chart($('tdrChart'),{W:360,H:220,xmin:0,xmax:r.tmax,ymin:0,ymax:Math.max(120,Math.min(300,zmax+20)),
+    xlab:'시간 (ps)',ylab:'Z (Ω)',target:Z0v,series:[{d:r.d,color:'#1A73E8',w:2}]});
+  setHTML('tdrLegend','<span><i style="background:#1A73E8"></i>Z(t)</span><span><i style="background:#D93025"></i>Z₀ 기준</span>');
+  kpis(el,[
+    {k:'Z_min (딥)',v:F(zmin,1),u:'Ω',hl:true},
+    {k:'Z_max (피크)',v:F(zmax,1),u:'Ω'},
+    {k:'편차',v:F((zmax-Z0v)/Z0v*100,1)+' / '+F((zmin-Z0v)/Z0v*100,1),u:'%'},
+    {k:'τ_C / τ_L',v:F(isFinite(r.tauC)?r.tauC:0,1)+' / '+F(isFinite(r.tauL)?r.tauL:0,1),u:'ps'}]);
+  rows($('tdr_rows'),[
+    {k:'C_pad / L_via',v:F(C*1e15,0)+' fF / '+F(L*1e12,2)+' nH'},
+    {k:'딥 깊이 (C)',v:F(Z0v-zmin,1)+' Ω ('+F((1-zmin/Z0v)*100,1)+'%)'},
+    {k:'피크 높이 (L)',v:F(zmax-Z0v,1)+' Ω ('+F((zmax/Z0v-1)*100,1)+'%)'},
+    {k:'상승시간 대비 τ',v:'tr '+F(tr,1)+' ps · τ_C '+F(isFinite(r.tauC)?r.tauC:0,1)+' ps'},
+    {k:'판정 (±10%)',v:(Math.abs(zmin-Z0v)/Z0v<=0.1&&Math.abs(zmax-Z0v)/Z0v<=0.1)?'PASS':'FAIL'}]);
+  RES.tdr={src:'calc',zmin:zmin,zmax:zmax,tauC:r.tauC,tauL:r.tauL,C:C,L:L,tr:tr};
+}
+function eyeRun(){
+  const el=$('eye_kpis'); if(!el)return;
+  const rate=N('eye_rate'),mod=$('eye_mod').value,sw=N('eye_swing'),jit=V('eye_jit');
+  const src=segVal('eye_src')||'calc';
+  const bits=(mod==='PAM4')?2:1;
+  const fnyq=rate*1e9/(bits===2?4:2);
+  const b=baseFile();
+  let il,ilSrc='직접 입력';
+  if(src==='s2p'&&b&&rate>0){il=Math.abs(s2pInterp(b.IL,fnyq));ilSrc=b.name+' @'+F(fnyq/1e9,2)+'GHz';}
+  else il=Math.abs(N('eye_il'));
+  if(!(rate>0&&sw>0&&isFinite(jit)&&isFinite(il))){
+    kpis(el,[{k:'입력 확인',v:'—'}]);rows($('eye_rows'),[]);return;}
+  const ui=1/(rate*1e9);
+  const Arx=sw*Math.pow(10,-il/20);
+  const lev=Arx/(bits===2?3:1);
+  const sig=jit*1e-12;
+  const dA=lev*PI*fnyq*sig;
+  const EH=Math.max(0,lev-2*dA);
+  const isi=ui*Math.min(0.3,il/80);
+  const EW=Math.max(0,ui-6*sig-isi);
+  const ewUI=EW/ui;
+  const cls=(ewUI>=0.3&&EH>=0.25*lev)?['PASS','pass']:((ewUI>=0.2&&EH>=0.15*lev)?['MARGINAL','warn']:['FAIL','fail']);
+  kpis(el,[
+    {k:'Eye Height',v:F(EH,0),u:'mV',hl:true},
+    {k:'Eye Width',v:F(ewUI*100,1),u:'% UI'},
+    {k:'Eye Width',v:F(EW*1e12,1),u:'ps'},
+    {k:'판정',v:cls[0]}]);
+  setHTML('eye_rows','<div class="ro"><span class="k">UI</span><span class="v">'+F(ui*1e12,1)+' ps ('+F(rate,1)+' Gbps '+mod+')</span></div>'
+   +'<div class="ro"><span class="k">수신 진폭 A_rx</span><span class="v">'+F(Arx,0)+' mVpp (IL '+F(il,1)+' dB)</span></div>'
+   +'<div class="ro"><span class="k">레벨 간격</span><span class="v">'+F(lev,0)+' mV ('+(bits===2?'PAM4 3 eye':'NRZ 1 eye')+')</span></div>'
+   +'<div class="ro"><span class="k">지터 손실 (2ΔA)</span><span class="v">'+F(2*dA,1)+' mV (σ '+F(jit,2)+' ps)</span></div>'
+   +'<div class="ro"><span class="k">ISI · 지터 폭 손실</span><span class="v">'+F(isi*1e12,1)+' ps + '+F(6*sig*1e12,1)+' ps</span></div>'
+   +'<div class="ro"><span class="k">마스크 대비</span><span class="v">'+pill(cls[0],cls[1])+' EW '+F(ewUI*100,1)+'% / 30% · EH '+F(EH/lev*100,0)+'% / 25%</span></div>'
+   +'<div class="ro"><span class="k">IL 출처</span><span class="v">'+esc(ilSrc)+'</span></div>');
+  drawEye(Arx,lev,EH,EW,ui,bits,il);
+  RES.eye={EH:EH,EW:EW,ewUI:ewUI,Arx:Arx,lev:lev,il:il,verdict:cls[0]};
+}
+function drawEye(Arx,lev,EH,EW,ui,bits,il){
+  const el=$('eyeChart'); if(!el)return;
+  const W=360,H=210,ml=34,mr=10,mt=12,mb=26;
+  const pw=W-ml-mr,ph=H-mt-mb;
+  const yMax=Arx/2*1.15;
+  const X=u=>ml+pw*u;              // 0..2 UI
+  const Y=v=>mt+ph/2-ph/2*(v/yMax);
+  let s='<rect x="'+ml+'" y="'+mt+'" width="'+pw+'" height="'+ph+'" fill="#FFFFFF" stroke="#E0E3E7"/>';
+  for(let i=0;i<=2;i++)s+='<line x1="'+X(i)+'" y1="'+mt+'" x2="'+X(i)+'" y2="'+(mt+ph)+'" stroke="#F1F3F4"/>';
+  s+='<line x1="'+ml+'" y1="'+(mt+ph/2)+'" x2="'+(ml+pw)+'" y2="'+(mt+ph/2)+'" stroke="#E8EAED"/>';
+  const levels=(bits===2)?[1.5,0.5,-0.5,-1.5]:[0.5,-0.5];
+  const amp=l=>l*lev*2;
+  const edge=(t0,from,to,j)=>'M'+X(0).toFixed(1)+' '+Y(amp(from)).toFixed(1)+' L'+X(1-Math.abs(j)*0.25).toFixed(1)+' '+Y(amp(from)).toFixed(1)
+    +' C'+X(1-Math.abs(j)*0.12).toFixed(1)+' '+Y(amp(from)).toFixed(1)+' '+X(1+Math.abs(j)*0.12).toFixed(1)+' '+Y(amp(to)).toFixed(1)+' '+X(1+Math.abs(j)*0.25).toFixed(1)+' '+Y(amp(to)).toFixed(1)
+    +' L'+X(2).toFixed(1)+' '+Y(amp(to)).toFixed(1);
+  let seed=7;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  const traces=(bits===2)?36:30;
+  for(let i=0;i<traces;i++){
+    const j=(rnd()*2-1)*0.06*Math.min(1,6/(il+6));
+    let pairs;
+    if(bits===2){
+      const a=levels[Math.floor(rnd()*4)],b2=levels[Math.floor(rnd()*4)];
+      pairs=[[a,b2],[b2,a]];
+    }else{
+      const a=(rnd()<0.5?0.5:-0.5),b2=(rnd()<0.5?0.5:-0.5);
+      pairs=[[a,b2],[b2,a]];
+    }
+    pairs.forEach(p=>{s+='<path d="'+edge(1,p[0],p[1],j)+'" fill="none" stroke="#1A73E8" stroke-width="0.7" opacity="0.28"/>';});
+  }
+  // mask (middle eye for PAM4)
+  const mw=pw*(EW/ui)/2, mh=(ph/2)*(EH/(yMax*2))*2;
+  s+='<rect x="'+(X(1)-mw/2).toFixed(1)+'" y="'+(Y(bits===2?0:0)-mh/2).toFixed(1)+'" width="'+mw.toFixed(1)+'" height="'+mh.toFixed(1)+'" fill="none" stroke="#34A853" stroke-width="1.2" stroke-dasharray="4 3"/>';
+  s+='<text x="'+(X(1)+mw/2+3).toFixed(1)+'" y="'+(Y(0)-mh/2-4).toFixed(1)+'" font-size="8" fill="#137333">EH '+F(EH,0)+'mV</text>';
+  s+='<text x="'+(X(1)-mw/2).toFixed(1)+'" y="'+(mt+ph+11)+'" font-size="8" fill="#137333">EW '+F(EW/ui*100,1)+'% UI</text>';
+  s+='<text x="'+(ml+pw/2)+'" y="'+(H-3)+'" font-size="8.5" fill="#5F6368" text-anchor="middle">시간 (UI)</text>';
+  s+='<text x="9" y="'+(mt+ph/2)+'" font-size="8.5" fill="#5F6368" text-anchor="middle" transform="rotate(-90 9 '+(mt+ph/2)+')">mV</text>';
+  el.setAttribute('viewBox','0 0 '+W+' '+H);
+  el.innerHTML=s;
+}
+const SPECS=[
+  {n:'UCIe 32G',z:85,diff:true,il:22,f:16,skew:5,stub:2,tol:0.10},
+  {n:'PCIe Gen5',z:85,diff:true,il:36,f:16,skew:5,stub:2,tol:0.10},
+  {n:'PCIe Gen6',z:85,diff:true,il:32,f:16,skew:3,stub:1.5,tol:0.10},
+  {n:'HBM3',z:50,diff:false,il:12,f:8,skew:3,stub:1.0,tol:0.10},
+  {n:'HBM4',z:50,diff:false,il:14,f:12,skew:2,stub:0.8,tol:0.10},
+  {n:'DDR5-6400',z:40,diff:false,il:12,f:3.2,skew:6,stub:2.0,tol:0.10},
+  {n:'MIPI D-PHY',z:100,diff:true,il:8,f:1.5,skew:10,stub:3.0,tol:0.10}
+];
+function specRun(){
+  const el=$('spec_rows'); if(!el)return;
+  const imp=RES.imp,sk=RES.sk,via=RES.via,loss=RES.loss,b=baseFile();
+  const zS=imp?imp.z0:NaN;
+  const zD=imp?(imp.isDiff?imp.zdiff:2*imp.z0):NaN;
+  const rows=SPECS.map(sp=>{
+    const z=sp.diff?zD:zS;
+    const zok=isFinite(z)&&Math.abs(z-sp.z)<=sp.z*sp.tol;
+    const f=sp.f*1e9;
+    const il=b?Math.abs(s2pInterp(b.IL,f)):(loss?Math.abs(loss.tot*100):NaN);
+    const ilok=isFinite(il)&&il<=sp.il;
+    const skv=sk?sk.dt*1e12:NaN;
+    const skok=isFinite(skv)&&skv<=sp.skew;
+    const stub=via?via.Ls*1e3:NaN;
+    const stok=isFinite(stub)&&stub<=sp.stub;
+    const all=zok&&ilok&&skok&&stok;
+    const mark=v=>isFinite(v)?(v?'✓':'✗'):'—';
+    return '<div class="ro" style="display:block;padding:9px 0">'
+      +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span style="font-size:13px;font-weight:600">'+sp.n+'</span>'+pill(all?'PASS':'FAIL',all?'pass':'fail')
+      +'<span style="font-size:11px;color:#5F6368">'+(sp.diff?'Zdiff':'Z0')+' '+F(sp.z,0)+'Ω ±'+F(sp.tol*100,0)+'%</span></div>'
+      +'<div style="font-size:11.5px;color:#5F6368;margin-top:4px;line-height:1.7">'
+      +mark(zok)+' Z '+F(z,1)+' Ω · '
+      +mark(ilok)+' IL '+F(il,1)+' dB @'+F(sp.f,1)+'GHz (한계 '+F(sp.il,0)+')<br>'
+      +mark(skok)+' Skew '+F(skv,1)+' ps (한계 '+F(sp.skew,0)+') · '
+      +mark(stok)+' Stub '+F(stub,2)+' mm (한계 '+F(sp.stub,1)+')</div></div>';
+  });
+  setHTML('spec_rows',rows.join(''));
+  RES.spec={zS:zS,zD:zD,ilSrc:b?b.name:'손실탭 추정'};
+}
+function drawMeshFig(M){
+  const el=$('meshFig'); if(!el)return;
+  if(!M){el.classList.add('hide');return;}
+  el.classList.remove('hide');
+  const X0=24,X1=316,y0=22,y1=118;
+  const pxPerM=Math.min(220/(M.Pm||1e-4),1400);
+  const pitch=Math.max(18,Math.min(70,(M.Pm||1e-4)*pxPerM));
+  const lw=Math.max(2,Math.min(12,(M.Wm||2e-5)*pxPerM));
+  let s='';
+  for(let y=y0;y<=y1;y+=pitch)for(let x=X0;x<=X1;x+=pitch){
+    s+='<rect x="'+(x-lw/2).toFixed(1)+'" y="'+y0+'" width="'+lw.toFixed(1)+'" height="'+(y1-y0)+'" fill="#C77C2E" opacity=".55"/>';
+    s+='<rect x="'+X0+'" y="'+(y-lw/2).toFixed(1)+'" width="'+(X1-X0)+'" height="'+lw.toFixed(1)+'" fill="#C77C2E" opacity=".55"/>';
+  }
+  s+=svgT(180,14,'메쉬 그라운드 (개구율 '+F(M.fa*100,1)+'%)',9,'#3C4043');
+  s+=hDim(X0,X0+pitch,y1+12,'P '+F(M.Pm*1e6,0)+'µm',FGG);
+  s+=hDim(X0,X0+lw,y1+30,'W '+F(M.Wm*1e6,0)+'µm',FGB);
+  s+=svgT(180,144,'선폭↑ → 개구율↓ → C 회복 · L 감소 (Z↑ 억제)',8.5,FGT);
+  el.setAttribute('viewBox','0 0 340 150');
+  el.innerHTML=s;
+}
+
+/* ===================== 19. 초기화 ===================== */
+const TABS=[['imp','임피던스'],['loss','손실'],['via','Via·TSV'],['xtalk','크로스토크'],['stub','Stub·Skew'],['ch','채널'],['adv','📈 TDR·아이·규격'],['pdn','PDN'],['cur','전류·IR'],['s2p','S-파라미터'],['db','dB·VSWR'],['book','📚 수식 도감'],['ref','모델']];
+/* --- 상단 2단 내비게이션: 대분류 그룹(1단) → 세부 탭 칩(2단) --- */
+const GROUPS=[
+  {id:'si',label:'📡 SI',tabs:['imp','loss','via','xtalk','stub','ch','adv']},
+  {id:'pi',label:'⚡ PI',tabs:['pdn','cur']},
+  {id:'edu',label:'🛠️ 분석·학습',tabs:['s2p','db','book','ref']}
+];
+let CURG='si';
+const LASTTAB={si:'imp',pi:'pdn',edu:'s2p'};
+function groupOf(id){for(let i=0;i<GROUPS.length;i++){if(GROUPS[i].tabs.indexOf(id)>=0)return GROUPS[i];}return null;}
+function tabLabel(id){const t=TABS.find(x=>x[0]===id);return t?t[1]:id;}
+function renderGroupBar(){
+  const el=$('groups');if(!el)return;
+  el.innerHTML='';
+  GROUPS.forEach(g=>{
+    const b=document.createElement('button');b.type='button';b.className='gbtn'+(g.id===CURG?' on':'');
+    b.dataset.group=g.id;b.setAttribute('role','tab');b.setAttribute('aria-selected',g.id===CURG?'true':'false');
+    b.textContent=g.label;
+    b.addEventListener('click',()=>{if(g.id===CURG)return;switchTab(LASTTAB[g.id]||g.tabs[0]);});
+    el.appendChild(b);
+  });
+}
+function centerChip(box,chip){
+  if(!box||!chip||!box.clientWidth)return;
+  const off=chip.offsetLeft-(box.clientWidth-chip.offsetWidth)/2;
+  box.scrollLeft=Math.max(0,off);
+}
+function renderChips(){
+  const box=$('chips');if(!box)return;
+  const g=GROUPS.find(x=>x.id===CURG)||GROUPS[0];
+  box.innerHTML='';
+  g.tabs.forEach(id=>{
+    const b=document.createElement('button');b.type='button';
+    b.className='chip'+(id===LASTTAB[g.id]?' on':'');b.dataset.tab=id;b.textContent=tabLabel(id);
+    b.setAttribute('role','tab');b.setAttribute('aria-selected',id===LASTTAB[g.id]?'true':'false');
+    b.addEventListener('click',()=>switchTab(id));
+    box.appendChild(b);
+  });
+  centerChip(box,box.querySelector('.chip.on'));
+}
+function switchTab(id){
+  const g=groupOf(id)||GROUPS[0];
+  const target=g.tabs.indexOf(id)>=0?id:g.tabs[0];
+  CURG=g.id;LASTTAB[g.id]=target;
+  TABS.forEach(t=>{const p=$('p-'+t[0]);if(p)p.classList.toggle('on',t[0]===target);});
+  renderGroupBar();renderChips();
+  return target;
+}
+function showTab(id){return switchTab(id);}   /* 구 시그니처 호환 */
+function jumpTo(tab,anchor){
+  const t=switchTab(tab);
+  if(!anchor)return;
+  const el=$(anchor);
+  if(el)setTimeout(()=>{try{el.scrollIntoView({behavior:'smooth',block:'center'});}catch(e){}},50);
+}
+function buildPiJump(){
+  const html='<div class="jump">'
+    +'<button type="button" data-jump="via:tsvpwr">🔌 TSV 전원단 <small>Via·TSV 탭</small></button>'
+    +'<button type="button" data-jump="pdn:pbcard">📊 PI 리플 예산 <small>PDN 탭</small></button>'
+    +'</div>';
+  ['p-pdn','p-cur'].forEach(id=>{
+    const pnl=$(id);if(!pnl||pnl.querySelector('[data-jump]'))return;
+    const d=document.createElement('div');d.innerHTML=html;
+    pnl.insertBefore(d.firstChild,pnl.firstChild);
+  });
+}
+function initUnits(){
+  document.querySelectorAll('input[data-dim]').forEach(inp=>{
+    const dim=inp.dataset.dim;const units=Object.keys(DIMS[dim].u);
+    if(!inp.dataset.unit)inp.dataset.unit=units[0];
+    const wrap=document.createElement('div');wrap.className='ctrl';
+    inp.parentNode.insertBefore(wrap,inp);wrap.appendChild(inp);
+    if(units.length>1){
+      const sel=document.createElement('select');sel.className='unit';
+      units.forEach(u=>{const o=document.createElement('option');o.value=u;o.textContent=u;sel.appendChild(o);});
+      sel.value=inp.dataset.unit;
+      sel.addEventListener('change',()=>{
+        const oldV=DIMS[dim].u[inp.dataset.unit],newV=DIMS[dim].u[sel.value];
+        const v=parseFloat(inp.value);
+        if(isFinite(v))inp.value=String(+(v*oldV/newV).toPrecision(6));
+        inp.dataset.unit=sel.value;recompute();
+      });
+      wrap.appendChild(sel);
+    }
+  });
+}
+function initSegs(){
+  document.querySelectorAll('[data-seg]').forEach(box=>{
+    const name=box.dataset.seg;
+    box.dataset.val=box.dataset.def||'all';
+    box.addEventListener('click',e=>{
+      const b=e.target.closest('button[data-val]');if(!b)return;
+      box.dataset.val=b.dataset.val;
+      box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      if(name==='bookFilter')bookRender();else recompute();
+    });
+  });
+}
+function setField(id,val,unit){
+  const el=$(id);if(!el)return;
+  el.value=String(val);
+  if(unit&&el.dataset.dim)el.dataset.unit=unit;
+  const sel=el.parentNode.querySelector('select.unit');
+  if(sel&&unit)sel.value=unit;
+}
+function setSeg(name,val){
+  const box=document.querySelector('[data-seg="'+name+'"]');if(!box)return;
+  const b=box.querySelector('button[data-val="'+val+'"]');if(!b)return;
+  box.dataset.val=val;box.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+}
+
+/* ===================== 19-1. 스택업 · 유전체 프리셋 (localStorage) ===================== */
+const STK_KEY='sipi.stackup.v1';
+const STK_BUILTIN=[
+  {id:'fr4',name:'FR4 1.6mm',struct:'ms',w:300,h:200,t:35,er:4.3,tand:0.020,rough:2.0,viaH:1.6,anti:800,builtin:true},
+  {id:'meg6',name:'Megtron-6 고속 PCB',struct:'ms',w:180,h:100,t:12,er:3.7,tand:0.002,rough:0.4,viaH:1.6,anti:650,builtin:true},
+  {id:'abf',name:'ABF 패키지 기판',struct:'sl',w:20,h:24,t:10,er:3.4,tand:0.010,rough:0.3,viaH:0.3,anti:150,builtin:true},
+  {id:'rdl',name:'유기 RDL 5/5µm',struct:'ms',w:5,h:5,t:5,er:3.2,tand:0.008,rough:0.2,viaH:0.05,anti:12,builtin:true}
+];
+const store={ok:false,
+  init:function(){try{window.localStorage.setItem('__sipi_probe','1');window.localStorage.removeItem('__sipi_probe');this.ok=true;}catch(e){this.ok=false;}},
+  get:function(k){try{return window.localStorage.getItem(k);}catch(e){return null;}},
+  set:function(k,v){try{window.localStorage.setItem(k,v);return true;}catch(e){return false;}}
+};
+let STK_CUSTOM=[],STK_CUR=null;
+function allStack(){return STK_BUILTIN.concat(STK_CUSTOM);}
+function loadStack(){
+  store.init();
+  if(!store.ok){STK_CUSTOM=[];return;}
+  const raw=store.get(STK_KEY);
+  if(!raw)return;
+  try{
+    const a=JSON.parse(raw);
+    if(!Array.isArray(a))return;
+    STK_CUSTOM=a.filter(o=>o&&o.name).slice(0,30).map(o=>({
+      id:String(o.id||('u'+Math.random().toString(36).slice(2,7))),
+      name:String(o.name).slice(0,40),
+      struct:(o.struct==='sl'?'sl':'ms'),
+      w:+o.w,h:+o.h,t:+o.t,er:+o.er,tand:+o.tand,rough:+o.rough,viaH:+o.viaH,anti:+o.anti
+    })).filter(o=>isFinite(o.w)&&isFinite(o.h)&&o.er>1);
+  }catch(e){STK_CUSTOM=[];}
+}
+function saveStack(){
+  if(!store.set(STK_KEY,JSON.stringify(STK_CUSTOM)))toast('저장소를 쓸 수 없어 이번 세션에만 유지됩니다');
+}
+function stkMeta(p){
+  return (p.struct==='sl'?'SL':'MS')+' W'+F(p.w,0)+'/H'+F(p.h,0)+'/T'+F(p.t,0)+'µm · εr '+F(p.er,2)+' · tanδ '+F(p.tand,3)+' · Rq '+F(p.rough,2)+'µm';
+}
+function currentStack(){
+  const st=segVal('imp_struct');
+  const num=(v,d)=>isFinite(v)?+v.toPrecision(6):d;
+  return {struct:(st==='sl'||st==='dsl')?'sl':'ms',
+    w:num(V('imp_w')*1e6),h:num(V('imp_h')*1e6),t:num(V('imp_t')*1e6),
+    er:num(N('imp_er')),tand:num(N('loss_tand')),rough:num(V('loss_rough')*1e6),
+    viaH:num(V('via_t')*1e3),anti:num(V('via_anti')*1e6)};
+}
+function applyStack(p){
+  setSeg('imp_struct',p.struct==='sl'?'sl':'ms');
+  setSeg('loss_struct',p.struct==='sl'?'sl':'ms');
+  setField('imp_w',p.w,'µm');setField('imp_h',p.h,'µm');setField('imp_t',p.t,'µm');
+  setField('loss_w',p.w,'µm');setField('loss_h',p.h,'µm');setField('loss_t',p.t,'µm');
+  setField('loss_rough',p.rough,'µm');
+  if($('imp_er'))$('imp_er').value=p.er;
+  if($('loss_er'))$('loss_er').value=p.er;
+  if($('loss_tand'))$('loss_tand').value=p.tand;
+  if(isFinite(p.viaH)&&p.viaH>0)setField('via_t',p.viaH,'mm');
+  if(isFinite(p.anti)&&p.anti>0)setField('via_anti',p.anti,'µm');
+  if($('via_er'))$('via_er').value=p.er;
+  STK_CUR=p.id;
+  recompute();renderStackBars();renderDrawer();
+  toast('프리셋 "'+p.name+'" 적용 — 임피던스·손실·Via 동기화');
+}
+function saveCurrentStack(){
+  const nameEl=$('preName');
+  const raw=(nameEl&&nameEl.value||'').trim();
+  const p=currentStack();
+  if(!(p.w>0&&p.h>0&&p.er>1)){toast('임피던스 탭의 W·H·εr을 먼저 확인하세요');return;}
+  p.id='u'+Date.now().toString(36);
+  p.name=(raw||('내 프리셋 '+(STK_CUSTOM.length+1))).slice(0,40);
+  if(allStack().some(x=>x.name===p.name))p.name=(p.name+' '+(STK_CUSTOM.length+1)).slice(0,40);
+  STK_CUSTOM.push(p);
+  saveStack();
+  STK_CUR=p.id;
+  if(nameEl)nameEl.value='';
+  renderStackBars();renderDrawer();
+  toast('프리셋 "'+p.name+'" 저장'+(store.ok?' 완료':' (이번 세션만)'));
+}
+function renderStackBars(){
+  const cur=allStack().find(p=>p.id===STK_CUR);
+  document.querySelectorAll('[data-stkbar]').forEach(el=>{
+    el.innerHTML=allStack().map(p=>'<button data-stk="'+p.id+'" class="'+(p.id===STK_CUR?'on':'')+'">'+esc(p.name)+'</button>').join('')
+      +'<button data-stk="__open">⚙ 저장·관리</button>';
+  });
+  document.querySelectorAll('[data-stkname]').forEach(n=>{n.innerHTML=cur?('현재: <b>'+esc(cur.name)+'</b>'):'현재: <b>직접 입력</b>';});
+}
+function renderDrawer(){
+  const box=$('stkList');if(!box)return;
+  box.innerHTML=allStack().map(p=>'<div class="prow"><div class="pcol"><div class="pn">'+esc(p.name)+'</div><div class="pm">'+stkMeta(p)+'</div></div>'
+    +'<button class="pbtn pri" data-stkload="'+p.id+'">불러오기</button>'
+    +(p.builtin?'':'<button class="pbtn del" data-stkdel="'+p.id+'">✕</button>')+'</div>').join('');
+  const s=$('stkStore');
+  if(s)s.textContent=store.ok?'이 브라우저에 저장됨 (localStorage)':'저장소 사용 불가 — 이번 세션에만 유지';
+}
+function buildStackBars(){
+  const html='<div class="card"><h2><i></i>스택업 프리셋 <span class="stkcur" data-stkname style="margin:0;font-weight:400;text-transform:none;letter-spacing:.02em"></span></h2>'
+    +'<div class="chipsm" data-stkbar></div>'
+    +'<p class="note" style="margin-top:9px">불러오면 <b>임피던스·손실·Via</b> 입력값이 한 번에 동기화됩니다. 내 프리셋은 이 기기 브라우저에만 저장되고 외부로 전송되지 않습니다.</p></div>';
+  ['p-imp','p-loss','p-via'].forEach(id=>{
+    const pnl=$(id);if(!pnl||pnl.querySelector('[data-stkbar]'))return;
+    const d=document.createElement('div');d.innerHTML=html;
+    pnl.insertBefore(d.firstChild,pnl.firstChild);
+  });
+  renderStackBars();
+}
+function openDrawer(){renderDrawer();$('drawerWrap').classList.add('on');}
+function closeDrawer(){$('drawerWrap').classList.remove('on');}
+
+function recompute(){
+  const fns=[impCalc,lossRun,viaRun,tsvRun,xtRun,stubRun,rtRun,skRun,pdnRun,ssnRun,decapRun,planeRun,pvaRun,pbRun,chRun,s2pRender,dbRun,rlRun,ilRun,curRun,irRun,tdrRun,eyeRun,specRun];
+  fns.forEach(fn=>{try{fn();}catch(e){(window.__err=window.__err||[]).push(fn.name+': '+e.message);}});
+}
+function boot(){
+  if(boot.init)return; boot.init=true;
+  // chips
+  switchTab('imp');buildPiJump();
+  document.addEventListener('click',e=>{
+    const j=e.target.closest('[data-jump]');if(!j)return;
+    const a=String(j.dataset.jump||'').split(':');
+    jumpTo(a[0],a[1]);
+  });
+  initUnits();initSegs();
+  // 목표 구조 옵션
+  const ts=$('imp_tscope');if(ts)ts.innerHTML='<option value="same">현재 구조</option><option value="single">단일선 Z₀</option><option value="diff">차분 Zdiff</option>';
+  // 스택업 프리셋
+  const ip=$('impPreset');
+  const IPP=[['PCB 100µm',100,100,12,3.8],['패키지 50µm',50,50,12,3.4],['유기 RDL 5µm',5,5,5,3.2]];
+  IPP.forEach(p=>{const b=document.createElement('button');b.textContent=p[0];
+    b.addEventListener('click',()=>{setField('imp_w',p[1],'µm');setField('imp_h',p[2],'µm');setField('imp_t',p[3],'µm');$('imp_er').value=p[4];recompute();});ip.appendChild(b);});
+  // RDL 프리셋
+  const RDL={'2/2':[2,2,3,2,3.2],'5/5':[5,5,5,5,3.4],'10/10':[10,10,10,7,3.6]};
+  document.querySelectorAll('[data-rdl]').forEach(b=>{b.addEventListener('click',()=>{
+    const v=RDL[b.dataset.rdl];
+    setField('imp_w',v[0],'µm');setField('imp_s',v[1],'µm');setField('imp_h',v[2],'µm');setField('imp_t',v[3],'µm');$('imp_er').value=v[4];
+    recompute();toast('RDL '+b.dataset.rdl+' µm 프리셋 적용');});});
+  // 손실 프리셋
+  const lp=$('lossPreset');
+  [['DDR5 3.2G',3.2],['PCIe3 4G',4],['PCIe4 8G',8],['PCIe5 16G',16],['PCIe6 16G',16],['UCIe 16G',16],['USB4 10G',10]].forEach(p=>{
+    const b=document.createElement('button');b.textContent=p[0];
+    b.addEventListener('click',()=>{setField('loss_f',p[1],'GHz');recompute();});lp.appendChild(b);});
+  // 채널 프리셋
+  const cp=$('chPreset');
+  Object.keys(CH_PRESETS).forEach(k=>{
+    const b=document.createElement('button');b.textContent=k;
+    b.addEventListener('click',()=>{const p=CH_PRESETS[k];
+      $('ch_mod').value=p.mod;$('ch_rate').value=p.rate;setField('ch_nyq',p.nyq,'GHz');$('ch_budget').value=p.budget;
+      chRun(false);toast(k+' 프리셋 ('+p.src+')');});cp.appendChild(b);});
+  // touchstone (다중 파일)
+  const fi=$('s2pFile');
+  if($('s2pPick'))$('s2pPick').addEventListener('click',()=>fi.click());
+  fi.addEventListener('change',e=>{readFiles(e.target.files);e.target.value='';});
+  const dz=$('dropZone');
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('over');}));
+  dz.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files)readFiles(e.dataTransfer.files);});
+  $('s2pSample2').addEventListener('click',()=>{addSParam(sampleText(2,1),'sample-2port.s2p');});
+  $('s2pSample4').addEventListener('click',()=>{addSParam(sampleText(4,1.25),'sample-4port.s4p');});
+  $('s2pSampleBoth').addEventListener('click',()=>{
+    addSParam(sampleText(2,1),'sample-2port.s2p');
+    addSParam(sampleText(4,1.25),'sample-4port.s4p');
+    toast('샘플 2종을 비교 목록에 추가했습니다');
+  });
+  $('s2pClear').addEventListener('click',()=>{S2PFILES=[];S2P=null;s2pRender();toast('목록을 비웠습니다');});
+  if($('s2pList'))$('s2pList').addEventListener('click',e=>{
+    const v=e.target.closest('[data-sfvis]'),d=e.target.closest('[data-sfdel]');
+    if(v)toggleSParam(+v.dataset.sfvis);
+    else if(d)removeSParam(+d.dataset.sfdel);
+  });
+  if($('btnChLink'))$('btnChLink').addEventListener('click',()=>{
+    const b=baseFile();
+    if(!b){toast('S-파라미터 파일을 먼저 불러오세요');return;}
+    const nyq=V('ch_nyq');
+    if(!(nyq>0)){toast('채널 탭의 Nyquist 주파수를 확인하세요');return;}
+    const il=s2pInterp(b.IL,nyq);
+    $('ch_il').value=F(-Math.abs(il),2);
+    switchTab('ch');
+    chRun(false);
+    const verdict=(RES.ch&&RES.ch.verdict)||'—';
+    toast('채널 마진: '+verdict+' (실측 IL '+F(il,2)+' dB @ '+F(nyq/1e9,2)+' GHz)');
+    try{window.scrollTo({top:0,behavior:'smooth'});}catch(err){}
+  });
+  // 스택업 프리셋
+  document.addEventListener('click',e=>{
+    const o=e.target.closest('[data-stkopen],[data-stk],[data-stkload],[data-stkdel]');
+    if(!o)return;
+    if(o.hasAttribute('data-stkopen')||o.dataset.stk==='__open'){openDrawer();return;}
+    if(o.dataset.stk){const p=allStack().find(x=>x.id===o.dataset.stk);if(p)applyStack(p);return;}
+    if(o.dataset.stkload){const p=allStack().find(x=>x.id===o.dataset.stkload);if(p){applyStack(p);closeDrawer();}return;}
+    if(o.dataset.stkdel){
+      const p=STK_CUSTOM.find(x=>x.id===o.dataset.stkdel);if(!p)return;
+      if(!window.confirm('"'+p.name+'" 프리셋을 삭제할까요?'))return;
+      STK_CUSTOM=STK_CUSTOM.filter(x=>x.id!==p.id);
+      if(STK_CUR===p.id)STK_CUR=null;
+      saveStack();renderStackBars();renderDrawer();toast('프리셋을 삭제했습니다');
+    }
+  });
+  if($('stkClose'))$('stkClose').addEventListener('click',closeDrawer);
+  if($('drawerWrap'))$('drawerWrap').addEventListener('click',e=>{if(e.target.id==='drawerWrap')closeDrawer();});
+  if($('preSave'))$('preSave').addEventListener('click',saveCurrentStack);
+  if($('specRefresh'))$('specRefresh').addEventListener('click',()=>{recompute();toast('규격 대조를 갱신했습니다');});
+  if($('pdnFkneeAuto'))$('pdnFkneeAuto').addEventListener('click',()=>{
+    const s=pdnSpecCompute();
+    if(!(s.cdie>0)){toast('온다이 커패시턴스 C_die를 먼저 입력하세요');return;}
+    if(!(s.Zt>0)){toast('Z_target 계산을 위해 Vdd · 리플 · ΔI(또는 TDP)를 확인하세요');return;}
+    const fk=1/(2*PI*s.cdie*s.Zt);
+    setField('pdn_fknee',F(fk/1e6,3),'MHz');
+    recompute();
+    toast('f_knee = '+F(fk/1e6,2)+' MHz (1/(2π·C_die·Z_target))');
+  });
+  if($('pbPull'))$('pbPull').addEventListener('click',()=>{
+    if(RES.ir&&isFinite(RES.ir.dV))$('pb_ir').value=F(RES.ir.dV*1e3,2);
+    if(RES.ssn&&isFinite(RES.ssn.Vssn))$('pb_ssn').value=F(RES.ssn.Vssn*1e3,2);
+    if(RES.pdn&&RES.pdn.Zt&&RES.ssn){$('pb_ac').value=F(RES.ssn.Vssn*1e3*0.5,2);}
+    recompute();toast('IR · SSN 계산값을 예산에 반영했습니다');
+  });
+  document.querySelectorAll('[data-rhos]').forEach(b=>b.addEventListener('click',()=>{
+    $('tsv_rho').value=b.dataset.rhos;recompute();toast('ρ_Si '+b.dataset.rhos+' Ω·cm');
+  }));
+  if($('preName'))$('preName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveCurrentStack();}});
+  $('btnReport').addEventListener('click',copyReport);
+  $('btnNextFormula').addEventListener('click',()=>{bookOffset++;bookToday();});
+  $('ch_mod').addEventListener('change',()=>chRun(true));
+  $('ch_rate').addEventListener('input',()=>chRun(true));
+  // 전역 입력 감지
+  const main=$('main');
+  main.addEventListener('input',()=>recompute());
+  main.addEventListener('change',()=>recompute());
+  // 초기 계산
+  buildStackBars();loadStack();renderStackBars();renderDrawer();
+  refRender();bookRender();
+  addSParam(sampleText(2,1),'sample-2port.s2p');
+  recompute();
+}
+window.SIPI={ms_z:ms_z,sl_z:sl_z,sl_cohn:sl_cohn,coup:coup,skinDepth:skinDepth,Rsurf:Rsurf,lossCalc:lossCalc,Touchstone:parseTouchstone,chart:chart,F:F,E:E,buildReport:buildReport,BOOK:BOOK,RES:RES,
+  smithChart:smithChart,gammaToZ:gammaToZ,sampleText:sampleText,addSParam:addSParam,s2pInterp:s2pInterp,s2pInterpG:s2pInterpG,
+  files:function(){return S2PFILES;},ssnRun:ssnRun,decapRun:decapRun,figSvg:figSvg,FIG_MAP:FIG_MAP,
+  switchTab:switchTab,jumpTo:jumpTo,GROUPS:GROUPS,LASTTAB:LASTTAB,
+  applyStack:applyStack,saveCurrentStack:saveCurrentStack,STK:{builtin:STK_BUILTIN,custom:function(){return STK_CUSTOM;},store:store,load:loadStack,current:function(){return STK_CUR;}},drawXsec:drawXsec,
+  planeRun:planeRun,pvaRun:pvaRun,pbRun:pbRun,tsvRun:tsvRun,tdrRun:tdrRun,eyeRun:eyeRun,specRun:specRun,
+  tdrFromS2P:tdrFromS2P,tdrCalcCurve:tdrCalcCurve,ifft:ifft,SPECS:SPECS,drawEye:drawEye,
+  pdnMaskAt:pdnMaskAt,pdnSpecCompute:pdnSpecCompute,pdnRun:pdnRun};
+try{boot();}catch(e){(window.__err=window.__err||[]).push('boot: '+e.message);}
+document.addEventListener('DOMContentLoaded',boot);
+</script>
+</body>
+</html>
